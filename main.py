@@ -1,5 +1,8 @@
 import pygame
 import tkinter as tk
+from classes.personagem import Personagem
+import random
+import time
 
 root = tk.Tk()
 root.withdraw()
@@ -32,19 +35,26 @@ vida = 50
 # Jogador
 jogador = pygame.Rect(LARGURA/2 - 25, ALTURA/2 - 25, 50, 50)
 jogador_pos = pygame.Vector2(LARGURA/2 - 25, ALTURA / 2 - 25)
-velocidade_jogador = 300
+protagonista = Personagem(300, 50)
+velocidade_jogador = protagonista.velocidade
 
-# Bloco verde ganha 25 de vida
-bloco_verde = pygame.Rect(100, ALTURA - 200, 50, 50)
+
 bloco_verde_visivel = True
-
-# Bloco vermelho perde 25 de vida
-bloco_vermelho = pygame.Rect(LARGURA - 200, 200, 50, 50)
 bloco_vermelho_visivel = True
-
-# Bloco amarelo ganha velocidade
-bloco_amarelo = pygame.Rect(500, 50, 50, 50)
 bloco_amarelo_visivel = True
+
+def criar_bloco(LARGURA, ALTURA):
+    x = random.randint(0, LARGURA - 100)
+    y = random.randint(0, ALTURA - 100)
+    bloco = pygame.Rect(x, y, 50, 50)
+
+    return bloco
+
+bloco_parede = pygame.Rect(LARGURA - 200, 150, 25, 500)
+
+bloco_verde = criar_bloco(LARGURA, ALTURA)
+bloco_amarelo = criar_bloco(LARGURA, ALTURA)
+bloco_vermelho = criar_bloco(LARGURA, ALTURA)
 
 rodando = True
 
@@ -54,7 +64,8 @@ def reset():
 while rodando:
 
     dt = relogio.tick(60) / 1000
-    if not bloco_amarelo_visivel: dt += 0.02
+    if not bloco_amarelo_visivel:        
+        velocidade_jogador = protagonista.velocidade
 
     # Eventos
     for evento in pygame.event.get():
@@ -68,17 +79,34 @@ while rodando:
 
     if teclas[pygame.K_RIGHT]:
         dx += 1
+        if jogador.colliderect(bloco_parede):
+            jogador.topleft = (round(jogador.x) - 100, round(jogador.y))
+        
     if teclas[pygame.K_LEFT]:
         dx -= 1
+        if  jogador.colliderect(bloco_parede):
+            jogador.topleft = (round(jogador.x) + 100, round(jogador.y))
+        
     if teclas[pygame.K_UP]:
         dy -= 1
+        if jogador.colliderect(bloco_parede):
+            jogador.topleft = (round(jogador.x), round(jogador.y) + 100)
+        
     if teclas[pygame.K_DOWN]:
         dy += 1
+        if jogador.colliderect(bloco_parede):
+            jogador.topleft = (round(jogador.x), round(jogador.y) - 100)
+        
     # botão r reseta os blocos
     if teclas[pygame.K_r]:
         # garante que o jogador não esteja em cima do bloco ao resetar
         if not jogador.colliderect(bloco_vermelho) and not jogador.colliderect(bloco_verde) and not jogador.colliderect(bloco_amarelo):
             bloco_amarelo_visivel, bloco_verde_visivel, bloco_vermelho_visivel = reset()
+            bloco_verde = criar_bloco(LARGURA, ALTURA)
+            bloco_amarelo = criar_bloco(LARGURA, ALTURA)
+            bloco_vermelho = criar_bloco(LARGURA, ALTURA)
+            protagonista.velocidade = 300
+            time.sleep(0.2)
 
 
     # Normalização diagonal
@@ -101,11 +129,12 @@ while rodando:
     # Colisão: some o bloco tocado
     if bloco_verde_visivel and jogador.colliderect(bloco_verde):
         bloco_verde_visivel = False
-        vida += 25
+        protagonista.atualizar_vida(25)
     if bloco_vermelho_visivel and jogador.colliderect(bloco_vermelho):
         bloco_vermelho_visivel = False
-        vida -= 25
+        protagonista.atualizar_vida(-25)
     if bloco_amarelo_visivel and jogador.colliderect(bloco_amarelo):
+        protagonista.atualizar_velocidade(300)  
         bloco_amarelo_visivel = False
 
     # Desenha o cenário
@@ -114,7 +143,7 @@ while rodando:
     pygame.draw.rect(tela, AZUL, jogador)
 
     texto = fonte.render(
-            "Vida " + str(vida),
+            "Vida " + str(protagonista.vida),
             True,
             VERMELHO
         )
@@ -124,12 +153,25 @@ while rodando:
             (100, 100)
         )
 
+    texto = fonte.render(
+                "Velocidade " + str(protagonista.velocidade),
+                True,
+                AMARELO
+            )
+    
+    tela.blit(
+            texto,
+            (100, 150)
+        )
+
     if bloco_verde_visivel:
-        pygame.draw.circle(tela, VERDE, (125, ALTURA - 175), 25)
+        pygame.draw.rect(tela, VERDE, bloco_verde)
     if bloco_vermelho_visivel:
         pygame.draw.rect(tela, VERMELHO, bloco_vermelho)
     if bloco_amarelo_visivel:
         pygame.draw.rect(tela, AMARELO, bloco_amarelo)
+
+    pygame.draw.rect(tela, BRANCO, bloco_parede)
 
     pygame.display.flip()
 
