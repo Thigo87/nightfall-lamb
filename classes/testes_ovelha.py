@@ -7,9 +7,12 @@ relogio = pygame.time.Clock()
 
 ovelha = Personagem(150, 100, 400, 300, "./assets/sprites/lamb.png")
 grupo = pygame.sprite.GroupSingle(ovelha)
+tiros = pygame.sprite.Group()
 
 pygame.mouse.set_visible(False)
+
 rodando = True
+
 while rodando:
     dt = relogio.tick(60) / 1000.0
     
@@ -17,11 +20,16 @@ while rodando:
         if evento.type == pygame.QUIT:
             rodando = False
     
+    if pygame.mouse.get_pressed()[0]:
+        ovelha.atirar(tiros)
+    
     grupo.update(dt, tela.get_rect())
+    tiros.update(dt, tela.get_rect())
     
     tela.fill((45,55,45))
     grupo.draw(tela)
     ovelha.desenho_mira(tela)
+    tiros.draw(tela)
     pygame.display.flip()
 
 pygame.quit()

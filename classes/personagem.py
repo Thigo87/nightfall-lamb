@@ -1,5 +1,6 @@
 import pygame
 from sprite_sheet import SpriteSheet
+from projetil import Projetil
 
 class Personagem(pygame.sprite.Sprite):
     def __init__(self, velocidade, vida, x, y, arquivo):
@@ -32,6 +33,17 @@ class Personagem(pygame.sprite.Sprite):
         self.image = self.animacoes[self.estado][self.olhando][0]
         self.rect = self.image.get_frect(center=(x, y))
         self.mira = pygame.Vector2(0, 1)
+        self.tempo_recarga = 0.25
+        self.cronometro_tiro = 0.0
+        
+        sheet_municao = SpriteSheet("./assets/sprites/municao.png", 32, 32)
+        self.animacoes_tiro = {
+            "voando": sheet_municao.linha_animacao(linha=1, quantidade=6, escala=1),
+            "impacto": (
+                sheet_municao.linha_animacao(linha=6, quantidade=6, escala=1)
+                + sheet_municao.linha_animacao(linha=7, quantidade=6, escala=1)
+            ),
+        }
 
     def atualizar_vida(self, pontos):
         self.vida += pontos
@@ -58,6 +70,17 @@ class Personagem(pygame.sprite.Sprite):
         
         return direcao
     
+    def disparo(self):
+        centro = pygame.Vector2(self.rect.center)
+        
+        return centro + self.mira * 45
+    
+    def atirar(self, projeteis):
+        if self.cronometro_tiro <= 0:
+            tiro = Projetil(self.disparo(), self.mira, self.animacoes_tiro, dano=10)
+            projeteis.add(tiro)
+            self.cronometro_tiro = self.tempo_recarga
+    
     def atualizar_mira(self):
         posicao_mouse = pygame.Vector2(pygame.mouse.get_pos())
         centro_jogador = pygame.Vector2(self.rect.center)
@@ -67,18 +90,16 @@ class Personagem(pygame.sprite.Sprite):
             self.mira = vetor.normalize()
     
     def desenho_mira(self, tela):
-        centro = pygame.Vector2(self.rect.center)
-        saida = centro + self.mira * 45
+        saida = self.disparo()
         pygame.draw.circle(tela, (255, 220, 80), saida, 5)
         
         mx, my = pygame.mouse.get_pos()
-        cor_mira = (255, 70, 70)
-        pygame.draw.circle(tela, cor_mira, (mx, my), 11, 1)
-        pygame.draw.circle(tela, cor_mira, (mx, my), 1)
-        pygame.draw.line(tela, cor_mira, (mx - 16, my), (mx - 5, my), 1)
-        pygame.draw.line(tela, cor_mira, (mx + 5, my), (mx + 16, my), 1)
-        pygame.draw.line(tela, cor_mira, (mx, my - 16), (mx, my - 5), 1)
-        pygame.draw.line(tela, cor_mira, (mx, my + 5), (mx, my + 16), 1)
+        cor_mira = (255, 255, 255)
+        pygame.draw.circle(tela, cor_mira, (mx, my), 10, 1)
+        pygame.draw.line(tela, cor_mira, (mx - 14, my), (mx - 5, my), 1)
+        pygame.draw.line(tela, cor_mira, (mx + 5, my), (mx + 14, my), 1)
+        pygame.draw.line(tela, cor_mira, (mx, my - 15), (mx, my - 5), 1)
+        pygame.draw.line(tela, cor_mira, (mx, my + 5), (mx, my + 15), 1)
             
     def animar(self, dt, direcao):
         if direcao.length() > 0:
@@ -100,8 +121,12 @@ class Personagem(pygame.sprite.Sprite):
         self.image = direcao_atual[int(self.frame_atual)]
     
     def update(self, dt, tela_react):
+        if self.cronometro_tiro > 0:
+            self.cronometro_tiro -= dt
+            
         direcao = self.movimento()
         self.atualizar_mira()
+        
         
         self.rect.x += direcao.x * self.velocidade * dt
         self.rect.y += direcao.y * self.velocidade * dt
