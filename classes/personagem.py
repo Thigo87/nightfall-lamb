@@ -1,6 +1,6 @@
 import pygame
-from sprite_sheet import SpriteSheet
-from projetil import Projetil
+from classes.sprite_sheet import SpriteSheet
+from classes.projetil import Projetil
 
 class Personagem(pygame.sprite.Sprite):
     def __init__(self, velocidade, vida, x, y, arquivo):
