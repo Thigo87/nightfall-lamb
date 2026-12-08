@@ -8,8 +8,11 @@ class Personagem(pygame.sprite.Sprite):
         self.velocidade_base = velocidade
         self.velocidade_corrida = velocidade * 1.75
         self.velocidade = self.velocidade_base
+        
         self.vida_maxima = vida
         self.vida = vida
+        self.duracao_dano = 0.2
+        self.cronometro_dano = 0.0
         
         self.folego_maximo = 100.0
         self.folego = self.folego_maximo
@@ -62,7 +65,11 @@ class Personagem(pygame.sprite.Sprite):
         }
 
     def atualizar_vida(self, pontos):
+        vida_anterior = self.vida
         self.vida = max(0, min(self.vida_maxima, self.vida + pontos))
+        
+        if self.vida < vida_anterior:
+            self.cronometro_dano = self.duracao_dano
     
     def recarga(self):
         if not self.recarregando and self.municao < self.municao_maxima:
@@ -120,7 +127,7 @@ class Personagem(pygame.sprite.Sprite):
     
     def desenho_mira(self, tela):
         saida = self.disparo()
-        pygame.draw.circle(tela, (255, 220, 80), saida, 5)
+        pygame.draw.circle(tela, (255, 255, 255), saida, 5)
         
         mx, my = pygame.mouse.get_pos()
         cor_mira = (255, 255, 255)
@@ -148,8 +155,15 @@ class Personagem(pygame.sprite.Sprite):
             self.frame_atual = 0.0
             
         self.image = direcao_atual[int(self.frame_atual)]
+        if self.cronometro_dano > 0:
+            imagem_dano = self.image.copy()
+            imagem_dano.fill((255, 65, 65), special_flags=pygame.BLEND_RGB_MULT)
+            self.image = imagem_dano
     
     def update(self, dt, tela_react):
+        if self.cronometro_dano > 0:
+            self.cronometro_dano -= dt
+            
         if self.cronometro_tiro > 0:
             self.cronometro_tiro -= dt
         

@@ -38,8 +38,11 @@ class HUD:
             pygame.draw.rect(tela, (25, 25, 25), (x, y, largura, altura), border_radius=4)
             pygame.draw.rect(tela, (255, 220, 80), (x, y, int(largura * progresso), altura), border_radius=4)
             pygame.draw.rect(tela, (255, 255, 255), (x, y, largura, altura), 1, border_radius=4)
+            centro = (x + 240 // 2, y + altura // 2)
+            sombra = self.fonte.render("Recarregando...", True, (20, 20, 20))
             texto = self.fonte.render("Recarregando...", True, (255, 255, 255))
-            tela.blit(texto, (x + largura + 10, y - 1))
+            tela.blit(sombra, sombra.get_rect(center=(centro[0] + 1, centro[1] + 1)))
+            tela.blit(texto, texto.get_rect(center=centro))
             
         else:
             espaco = 24
@@ -65,6 +68,14 @@ class HUD:
         pygame.draw.rect(tela, (255, 255, 255), (x, y, largura, altura), 1, border_radius=4)
         
     def desenhar(self, tela):
-        self.vida(tela, 20, 20)
-        self.folego(tela, 20, 52)
-        self.municao(tela, 20, 70)
+        largura_tela, altura_tela = tela.get_size()
+        margem = 20
+        
+        x = largura_tela - 240 - margem
+        y_municao = altura_tela - margem - 22
+        y_folego = y_municao - 8 - 16
+        y_vida = y_folego - 6 - 28
+        
+        self.vida(tela, x, y_vida)
+        self.folego(tela, x, y_folego)
+        self.municao(tela, x, y_municao)
