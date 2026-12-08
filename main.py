@@ -3,7 +3,7 @@ from constantes import *
 from classes.personagem import Personagem
 from classes.hud import HUD
 from classes.inimigo import Inimigo
-from utils.colisoes import verificar_tiros_inimigos, verificar_dano_jogador
+from utils.colisoes import *
 
 pygame.init()
 
@@ -31,9 +31,10 @@ hud = HUD(ovelha)
 grupo_jogador = pygame.sprite.GroupSingle(ovelha)
 tiros = pygame.sprite.Group()
 inimigos = pygame.sprite.Group();
+coletaveis = pygame.sprite.Group()
 
 # Teste com 3 inimigos (Apagar este trecho)
-for x, y in [(100, 100), (900, 100), (900, 600)]:
+for x, y, drop in [(100, 100, "vida"), (900, 100, "folego"), (900, 600, "municao"), (200, 300, "vida"), (100, 0, "municao")]:
     inimigo = Inimigo(
         x,
         y,
@@ -42,11 +43,17 @@ for x, y in [(100, 100), (900, 100), (900, 600)]:
         DANO_INIMIGO,
         TAMANHO_INIMIGO,
         COR_INIMIGO,
+        drop
     )
     inimigos.add(inimigo)
 
-# Variável global
+# Variáveis globais
 tempo_invencivel = 0.0
+coletados = {
+    "vida": 0,
+    "folego": 0,
+    "municao": 0,
+}
 
 rodando = True
 while rodando:
@@ -74,8 +81,9 @@ while rodando:
     inimigos.update(dt, ovelha.rect.center)
 
     # Verifica as colisões
-    verificar_tiros_inimigos(tiros, inimigos)
+    verificar_tiros_inimigos(tiros, inimigos, coletaveis)
     tempo_invencivel = verificar_dano_jogador(ovelha, inimigos, tempo_invencivel)
+    verificar_coleta(ovelha, coletaveis, coletados)
 
     # Desenha tudo na tela
     tela.fill(COR_FUNDO)
@@ -83,6 +91,7 @@ while rodando:
     tiros.draw(tela)
     ovelha.desenho_mira(tela)
     inimigos.draw(tela)
+    coletaveis.draw(tela)
     hud.desenhar(tela)
 
     # Atualiza a tela

@@ -1,11 +1,12 @@
 import pygame
 
 class Inimigo(pygame.sprite.Sprite):
-    def __init__(self, x, y, vida, velocidade, dano, tamanho, cor):
+    def __init__(self, x, y, vida, velocidade, dano, tamanho, cor, item_drop):
         super().__init__()
         self.vida = vida
         self.velocidade = velocidade
         self.dano = dano
+        self.item_drop = item_drop
 
         self.image = pygame.Surface(tamanho)
         self.image.fill(cor)
@@ -15,6 +16,8 @@ class Inimigo(pygame.sprite.Sprite):
         self.vida -= pontos
         if self.vida <= 0:
             self.kill()
+            return True
+        return False;
 
     def update(self, dt, posicao_jogador):
         alvo = pygame.Vector2(posicao_jogador)

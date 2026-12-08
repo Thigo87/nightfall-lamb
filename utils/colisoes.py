@@ -1,12 +1,27 @@
-from constantes import TEMPO_INVENCIVEL
+from constantes import *
+from classes.coletavel import ColetavelVida, ColetavelFolego, ColetavelMunicao
 
-def verificar_tiros_inimigos(tiros, inimigos):
+def verificar_tiros_inimigos(tiros, inimigos, coletaveis):
     for tiro in tiros:
         if tiro.estado == "voando":
             for inimigo in inimigos:
                 if tiro.rect.colliderect(inimigo.rect):
                     tiro.impacto()
-                    inimigo.receber_dano(tiro.dano)
+                    morreu = inimigo.receber_dano(tiro.dano)
+
+                    if morreu:
+                        x = inimigo.rect.centerx
+                        y = inimigo.rect.centery
+
+                        if inimigo.item_drop == "vida":
+                            item = ColetavelVida(x, y)
+                        elif inimigo.item_drop == "folego":
+                            item = ColetavelFolego(x, y)
+                        elif inimigo.item_drop == "municao":
+                            item = ColetavelMunicao(x, y)
+
+                        coletaveis.add(item)
+                        
                     break
 
 
@@ -20,3 +35,11 @@ def verificar_dano_jogador(ovelha, inimigos, tempo_invencivel):
             return TEMPO_INVENCIVEL
 
     return 0
+
+
+def verificar_coleta(ovelha, coletaveis, coletados):
+    for item in coletaveis:
+        if ovelha.rect.colliderect(item.rect):
+            item.aplicar_efeito(ovelha)
+            coletados[item.tipo] += 1
+            item.kill()
