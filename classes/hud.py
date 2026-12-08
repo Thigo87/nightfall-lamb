@@ -12,8 +12,8 @@ class HUD:
         self.icone_vazio.set_alpha(65)
     
     def vida(self, tela, x, y):
-        largura = 210
-        altura = 24
+        largura = 240
+        altura = 28
         
         proporcao = self.jogador.vida / self.jogador.vida_maxima
         largura_atual = int(largura * proporcao)
@@ -30,8 +30,8 @@ class HUD:
     
     def municao(self, tela, x, y):
         if self.jogador.recarregando:
-            largura = 210
-            altura = 18
+            largura = 240
+            altura = 20
             progresso = 1.0 - (self.jogador.cronometro_recarga / self.jogador.tempo_recarga_pente)
             progresso = max(0.0, min (1.0, progresso))
             
@@ -48,6 +48,23 @@ class HUD:
                 icone = self.icone_cheio if i < self.jogador.municao else self.icone_vazio
                 tela.blit(icone, (pos_x, y))
                 
+    def folego(self, tela, x, y):
+        largura = 240
+        altura = 16
+        
+        proporcao = self.jogador.folego / self.jogador.folego_maximo
+        largura_atual = int(largura * proporcao)
+        
+        pygame.draw.rect(tela, (25, 25, 25), (x, y, largura, altura), border_radius=4)
+        
+        cor = (210, 130, 50) if self.jogador.exausto else (70, 180, 235)
+        
+        if largura_atual > 0:
+            pygame.draw.rect(tela, cor, (x, y, largura_atual, altura), border_radius=4)
+            
+        pygame.draw.rect(tela, (255, 255, 255), (x, y, largura, altura), 1, border_radius=4)
+        
     def desenhar(self, tela):
         self.vida(tela, 20, 20)
-        self.municao(tela, 20, 52)
+        self.folego(tela, 20, 52)
+        self.municao(tela, 20, 70)

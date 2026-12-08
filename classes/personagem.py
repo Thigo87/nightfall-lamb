@@ -5,9 +5,18 @@ from projetil import Projetil
 class Personagem(pygame.sprite.Sprite):
     def __init__(self, velocidade, vida, x, y, arquivo):
         super().__init__()
-        self.velocidade = velocidade
+        self.velocidade_base = velocidade
+        self.velocidade_corrida = velocidade * 1.75
+        self.velocidade = self.velocidade_base
         self.vida_maxima = vida
         self.vida = vida
+        
+        self.folego_maximo = 100.0
+        self.folego = self.folego_maximo
+        self.gasto_folego = 35.0
+        self.recarga_folego = 20.0
+        self.correndo = False
+        self.exausto = False
         
         self.municao_maxima = 10
         self.municao = self.municao_maxima
@@ -153,6 +162,27 @@ class Personagem(pygame.sprite.Sprite):
         direcao = self.movimento()
         self.atualizar_mira()
         
+        teclas = pygame.key.get_pressed()
+        
+        if (teclas[pygame.K_LSHIFT] or teclas[pygame.K_RSHIFT]) and direcao.length() > 0 and not self.exausto:
+            self.correndo = True
+            self.velocidade = self.velocidade_corrida
+            self.velocidade_animacao = 16
+            self.folego -= self.gasto_folego * dt
+            
+            if self.folego <= 0:
+                self.folego = 0
+                self.correndo = False
+                self.exausto = True
+        
+        else:
+            self.correndo = False
+            self.velocidade = self.velocidade_base
+            self.velocidade_animacao = 10
+            self.folego = min(self.folego_maximo, self.folego + self.recarga_folego * dt)
+            
+            if self.exausto and self.folego >= 25:
+                self.exausto = False
         
         self.rect.x += direcao.x * self.velocidade * dt
         self.rect.y += direcao.y * self.velocidade * dt
