@@ -35,5 +35,5 @@ class ColetavelMunicao(pygame.sprite.Sprite):
         self.rect = self.image.get_frect(center=(x, y))
 
     def aplicar_efeito(self, ovelha):
-        ovelha.municao = ovelha.municao_maxima
+        ovelha.municao_inventario += 5
         ovelha.recarregando = False

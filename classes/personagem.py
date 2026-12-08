@@ -18,12 +18,13 @@ class Personagem(pygame.sprite.Sprite):
         self.folego_maximo = 100.0
         self.folego = self.folego_maximo
         self.gasto_folego = 35.0
-        self.recarga_folego = 20.0
+        self.recarga_folego = 5.0
         self.correndo = False
         self.exausto = False
         
         self.municao_maxima = 10
         self.municao = self.municao_maxima
+        self.municao_inventario = 30
         self.recarregando = False
         self.tempo_recarga_pente = 1.2
         self.cronometro_recarga = 0.0
@@ -90,31 +91,30 @@ class Personagem(pygame.sprite.Sprite):
             self.frame_atual = 0.0
             self.cronometro_dano = 0.0
     
+    def adicionar_municao(self, quantidade):
+        self.municao_inventario += quantidade
+    
     def recarga(self):
-        if not self.recarregando and self.municao < self.municao_maxima:
+        if not self.recarregando and self.municao < self.municao_maxima and self.municao_inventario > 0:
             self.recarregando = True
             self.cronometro_recarga = self.tempo_recarga_pente
     
     def movimento(self):
         teclas = pygame.key.get_pressed()
-        frente = 0
-        lado = 0
-        
+        direcao = pygame.Vector2(0, 0)
+
         if teclas[pygame.K_w] or teclas[pygame.K_UP]:
-            frente += 1
+            direcao.y -= 1
         if teclas[pygame.K_s] or teclas[pygame.K_DOWN]:
-            frente -= 1
-        if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
-            lado += 1
+            direcao.y += 1
         if teclas[pygame.K_a] or teclas[pygame.K_LEFT]:
-            lado -= 1
-            
-        direita = self.mira.rotate(90)
-        direcao = (self.mira * frente) + (direita * lado)
-        
+            direcao.x -= 1
+        if teclas[pygame.K_d] or teclas[pygame.K_RIGHT]:
+            direcao.x += 1
+
         if direcao.length() > 0:
             direcao = direcao.normalize()
-        
+
         return direcao
     
     def disparo(self):
@@ -127,7 +127,8 @@ class Personagem(pygame.sprite.Sprite):
             return
         
         if self.municao <= 0:
-            self.recarga()
+            if self.municao_inventario > 0:
+                self.recarga()
             return
         
         if self.cronometro_tiro <= 0:
@@ -167,11 +168,10 @@ class Personagem(pygame.sprite.Sprite):
             self.image = frames_morte[int(self.frame_atual)]
             return
         
-        if direcao.length() > 0 or self.cronometro_anim_tiro > 0:
-            if abs(self.mira.x) > abs(self.mira.y):
-                self.olhando = "direita" if self.mira.x > 0 else "esquerda"
-            else:
-                self.olhando = "baixo" if self.mira.y > 0 else "cima"
+        if abs(self.mira.x) > abs(self.mira.y):
+            self.olhando = "direita" if self.mira.x > 0 else "esquerda"
+        else:
+            self.olhando = "baixo" if self.mira.y > 0 else "cima"
                 
         if self.cronometro_anim_tiro > 0:
             estado_atual = "atirando"
@@ -212,7 +212,10 @@ class Personagem(pygame.sprite.Sprite):
         if self.recarregando:
             self.cronometro_recarga -= dt
             if self.cronometro_recarga <= 0:
-                self.municao = self.municao_maxima
+                falta = self.municao_maxima - self.municao
+                transferir = min(falta, self.municao_inventario)
+                self.municao += transferir
+                self.municao_inventario -= transferir
                 self.recarregando = False
         
         direcao = self.movimento()
@@ -237,7 +240,7 @@ class Personagem(pygame.sprite.Sprite):
             self.velocidade_animacao = 10
             self.folego = min(self.folego_maximo, self.folego + self.recarga_folego * dt)
             
-            if self.exausto and self.folego >= 25:
+            if self.exausto and self.folego >= 95:
                 self.exausto = False
         
         self.rect.x += direcao.x * self.velocidade * dt
