@@ -11,3 +11,6 @@ COR_FUNDO = (45, 55, 45)
 VELOCIDADE_JOGADOR = 200
 VIDA_JOGADOR = 100
 SPRITE_OVELHA = "./assets/sprites/lamb.png"
+
+# Configurações do Mapa
+SPRITE_MAPA = "./assets/sprites/mapa_jogo.png"
