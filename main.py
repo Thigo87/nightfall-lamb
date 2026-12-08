@@ -12,6 +12,10 @@ relogio = pygame.time.Clock()
 
 tela_rect = tela.get_rect()
 
+# Carrega e ajusta o tamanho do mapa ao tamanho da tela
+mapa_original = pygame.image.load(SPRITE_MAPA).convert()
+mapa_fundo = pygame.transform.scale(mapa_original, (LARGURA, ALTURA))
+
 # Esconde o mouse (para mostrar só a mira)
 pygame.mouse.set_visible(False)
 
@@ -50,7 +54,7 @@ while rodando:
     tiros.update(dt, tela_rect)
 
     # 4. Desenha tudo na tela
-    tela.fill(COR_FUNDO)
+    tela.blit(mapa_fundo, (0, 0))
     grupo_jogador.draw(tela)
     tiros.draw(tela)
     ovelha.desenho_mira(tela)
