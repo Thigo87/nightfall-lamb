@@ -82,8 +82,8 @@ while rodando:
     grupo_jogador.draw(tela)
     tiros.draw(tela)
     ovelha.desenho_mira(tela)
-    hud.desenhar(tela)
     inimigos.draw(tela)
+    hud.desenhar(tela)
 
     # Atualiza a tela
     pygame.display.flip()
