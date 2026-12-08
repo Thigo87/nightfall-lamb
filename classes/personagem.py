@@ -1,6 +1,6 @@
 import pygame
-from .sprite_sheet import SpriteSheet
-from .projetil import Projetil
+from sprite_sheet import SpriteSheet
+from projetil import Projetil
 
 class Personagem(pygame.sprite.Sprite):
     def __init__(self, velocidade, vida, x, y, arquivo):
@@ -28,21 +28,29 @@ class Personagem(pygame.sprite.Sprite):
         self.tempo_recarga_pente = 1.2
         self.cronometro_recarga = 0.0
         
-        sheet = SpriteSheet(arquivo, 32, 32)
+        sheet = SpriteSheet(arquivo, 60, 60, margem_x=42, margem_y=26)
         
         self.animacoes = {
             "andando": {
-                "baixo": sheet.linha_animacao(linha=0, quantidade=6, escala=2),
-                "cima": sheet.linha_animacao(linha=1, quantidade=6, escala=2),
-                "esquerda": sheet.linha_animacao(linha=2, quantidade=6, escala=2),
-                "direita": sheet.linha_animacao(linha=3, quantidade=6, escala=2),
+                "baixo": sheet.linha_animacao(linha=0, quantidade=6, escala=1),
+                "esquerda": sheet.linha_animacao(linha=1, quantidade=6, escala=1),
+                "direita": sheet.linha_animacao(linha=2, quantidade=6, escala=1),
+                "cima": sheet.linha_animacao(linha=3, quantidade=6, escala=1),
             },
-            "parado": {
-                "baixo": sheet.linha_animacao(linha=4, quantidade=4, escala=2),
-                "cima": sheet.linha_animacao(linha=5, quantidade=4, escala=2),
-                "esquerda": sheet.linha_animacao(linha=6, quantidade=4, escala=2),
-                "direita": sheet.linha_animacao(linha=7, quantidade=4, escala=2),
-            }
+            "atirando": {
+                "esquerda": sheet.linha_animacao(linha=4, quantidade=6, escala=1),
+                "direita": sheet.linha_animacao(linha=5, quantidade=6, escala=1),
+                "cima": sheet.linha_animacao(linha=6, quantidade=6, escala=1),
+                "baixo": sheet.linha_animacao(linha=7, quantidade=6, escala=1),
+            },
+            "morrendo": sheet.linha_animacao(linha=8, quantidade=5, escala=1),
+        }
+        
+        self.animacoes["parado"] = {
+            "baixo": [self.animacoes["andando"]["baixo"][0]],
+            "esquerda": [self.animacoes["andando"]["esquerda"][0]],
+            "direita": [self.animacoes["andando"]["direita"][0]],
+            "cima": [self.animacoes["andando"]["cima"][0]],
         }
         
         self.estado = "parado"
@@ -55,6 +63,10 @@ class Personagem(pygame.sprite.Sprite):
         self.mira = pygame.Vector2(0, 1)
         self.tempo_recarga = 0.25
         self.cronometro_tiro = 0.0
+        
+        self.duracao_anim_tiro = 0.25
+        self.cronometro_anim_tiro = 0.0
+        self.morto = False
         
         sheet_municao = SpriteSheet("./assets/sprites/municao.png", 32, 32)
         self.animacoes_tiro = {
@@ -71,6 +83,12 @@ class Personagem(pygame.sprite.Sprite):
         
         if self.vida < vida_anterior:
             self.cronometro_dano = self.duracao_dano
+            
+        if self.vida <= 0 and not self.morto:
+            self.morto = True
+            self.estado = "morrendo"
+            self.frame_atual = 0.0
+            self.cronometro_dano = 0.0
     
     def recarga(self):
         if not self.recarregando and self.municao < self.municao_maxima:
@@ -105,7 +123,7 @@ class Personagem(pygame.sprite.Sprite):
         return centro + self.mira * 45
     
     def atirar(self, projeteis):
-        if self.recarregando:
+        if self.morto or self.recarregando:
             return
         
         if self.municao <= 0:
@@ -117,6 +135,7 @@ class Personagem(pygame.sprite.Sprite):
             projeteis.add(tiro)
             self.municao -= 1
             self.cronometro_tiro = self.tempo_recarga
+            self.cronometro_anim_tiro = self.duracao_anim_tiro
     
     def atualizar_mira(self):
         posicao_mouse = pygame.Vector2(pygame.mouse.get_pos())
@@ -139,19 +158,37 @@ class Personagem(pygame.sprite.Sprite):
         pygame.draw.line(tela, cor_mira, (mx, my + 5), (mx, my + 15), 1)
             
     def animar(self, dt, direcao):
-        if direcao.length() > 0:
+        if self.morto:
+            frames_morte = self.animacoes["morrendo"]
+            self.frame_atual += 8 * dt
+            if self.frame_atual >= len(frames_morte):
+                self.frame_atual = len(frames_morte) - 1
+            
+            self.image = frames_morte[int(self.frame_atual)]
+            return
+        
+        if direcao.length() > 0 or self.cronometro_anim_tiro > 0:
             if abs(self.mira.x) > abs(self.mira.y):
                 self.olhando = "direita" if self.mira.x > 0 else "esquerda"
             else:
                 self.olhando = "baixo" if self.mira.y > 0 else "cima"
                 
-        estado_atual = "andando" if direcao.length() > 0 else "parado"
+        if self.cronometro_anim_tiro > 0:
+            estado_atual = "atirando"
+            vel_anim = 24
+        elif direcao.length() > 0:
+            estado_atual = "andando"
+            vel_anim = self.velocidade_animacao
+        else:
+            estado_atual = "parado"
+            vel_anim = self.velocidade_animacao
+
         if estado_atual != self.estado:
             self.estado = estado_atual
             self.frame_atual = 0.0
             
         direcao_atual = self.animacoes[self.estado][self.olhando]
-        self.frame_atual += self.velocidade_animacao * dt
+        self.frame_atual += vel_anim * dt
         if self.frame_atual >= len(direcao_atual):
             self.frame_atual = 0.0
             
@@ -162,6 +199,10 @@ class Personagem(pygame.sprite.Sprite):
             self.image = imagem_dano
     
     def update(self, dt, tela_react):
+        if self.morto:
+            self.animar(dt, pygame.Vector2(0, 0))
+            return
+        
         if self.cronometro_dano > 0:
             self.cronometro_dano -= dt
             
