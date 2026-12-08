@@ -6,7 +6,14 @@ class Personagem(pygame.sprite.Sprite):
     def __init__(self, velocidade, vida, x, y, arquivo):
         super().__init__()
         self.velocidade = velocidade
+        self.vida_maxima = vida
         self.vida = vida
+        
+        self.municao_maxima = 10
+        self.municao = self.municao_maxima
+        self.recarregando = False
+        self.tempo_recarga_pente = 1.2
+        self.cronometro_recarga = 0.0
         
         sheet = SpriteSheet(arquivo, 32, 32)
         
@@ -46,7 +53,12 @@ class Personagem(pygame.sprite.Sprite):
         }
 
     def atualizar_vida(self, pontos):
-        self.vida += pontos
+        self.vida = max(0, min(self.vida_maxima, self.vida + pontos))
+    
+    def recarga(self):
+        if not self.recarregando and self.municao < self.municao_maxima:
+            self.recarregando = True
+            self.cronometro_recarga = self.tempo_recarga_pente
     
     def movimento(self):
         teclas = pygame.key.get_pressed()
@@ -76,9 +88,17 @@ class Personagem(pygame.sprite.Sprite):
         return centro + self.mira * 45
     
     def atirar(self, projeteis):
+        if self.recarregando:
+            return
+        
+        if self.municao <= 0:
+            self.recarga()
+            return
+        
         if self.cronometro_tiro <= 0:
             tiro = Projetil(self.disparo(), self.mira, self.animacoes_tiro, dano=10)
             projeteis.add(tiro)
+            self.municao -= 1
             self.cronometro_tiro = self.tempo_recarga
     
     def atualizar_mira(self):
@@ -123,7 +143,13 @@ class Personagem(pygame.sprite.Sprite):
     def update(self, dt, tela_react):
         if self.cronometro_tiro > 0:
             self.cronometro_tiro -= dt
-            
+        
+        if self.recarregando:
+            self.cronometro_recarga -= dt
+            if self.cronometro_recarga <= 0:
+                self.municao = self.municao_maxima
+                self.recarregando = False
+        
         direcao = self.movimento()
         self.atualizar_mira()
         

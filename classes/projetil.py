@@ -10,7 +10,7 @@ class Projetil(pygame.sprite.Sprite):
         
         self.estado = "voando"
         self.frame = 0.0
-        self.velocidade_animacao = 14
+        self.velocidade_animacao = 25
         
         self.image = self.frames[self.estado][0]      
         self.rect = self.image.get_frect(center = posicao_inicial)
