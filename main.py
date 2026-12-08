@@ -2,6 +2,8 @@ import pygame
 from constantes import *
 from classes.personagem import Personagem
 from classes.hud import HUD
+from classes.inimigo import Inimigo
+from utils.colisoes import verificar_tiros_inimigos, verificar_dano_jogador
 
 pygame.init()
 
@@ -32,12 +34,29 @@ hud = HUD(ovelha)
 # Grupos dos sprites
 grupo_jogador = pygame.sprite.GroupSingle(ovelha)
 tiros = pygame.sprite.Group()
+inimigos = pygame.sprite.Group();
+
+# Teste com 3 inimigos (Apagar este trecho)
+for x, y in [(100, 100), (900, 100), (900, 600)]:
+    inimigo = Inimigo(
+        x,
+        y,
+        VIDA_INIMIGO,
+        VELOCIDADE_INIMIGO,
+        DANO_INIMIGO,
+        TAMANHO_INIMIGO,
+        COR_INIMIGO,
+    )
+    inimigos.add(inimigo)
+
+# Variável global
+tempo_invencivel = 0.0
 
 rodando = True
 while rodando:
     dt = relogio.tick(FPS) / 1000.0
 
-    # 1. Eventos
+    # Eventos
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             rodando = False
@@ -45,22 +64,32 @@ while rodando:
             if evento.key == pygame.K_r:
                 ovelha.recarga()
 
-    # 2. Ação de atirar (botão esquerdo do mouse)
+    # Ação de atirar (botão esquerdo do mouse)
     if pygame.mouse.get_pressed()[0]:
         ovelha.atirar(tiros)
 
-    # 3. Atualiza os objetos
+    # Atualiza o cronômetro de invencibilidade
+    if tempo_invencivel > 0:
+        tempo_invencivel -= dt
+
+    # Atualiza os objetos
     grupo_jogador.update(dt, tela_rect)
     tiros.update(dt, tela_rect)
+    inimigos.update(dt, ovelha.rect.center)
 
-    # 4. Desenha tudo na tela
+    # Verifica as colisões
+    verificar_tiros_inimigos(tiros, inimigos)
+    tempo_invencivel = verificar_dano_jogador(ovelha, inimigos, tempo_invencivel)
+
+    # Desenha tudo na tela
     tela.blit(mapa_fundo, (0, 0))
     grupo_jogador.draw(tela)
     tiros.draw(tela)
     ovelha.desenho_mira(tela)
+    inimigos.draw(tela)
     hud.desenhar(tela)
 
-    # 5. Atualiza a tela
+    # Atualiza a tela
     pygame.display.flip()
 
 pygame.quit()
