@@ -5,6 +5,7 @@ from projetil import Projetil
 class Personagem(pygame.sprite.Sprite):
     def __init__(self, velocidade, vida, x, y, arquivo):
         super().__init__()
+        # Transferir essas constantes para constantes.py se der tempo
         self.velocidade_base = velocidade
         self.velocidade_corrida = velocidade * 1.75
         self.velocidade = self.velocidade_base
