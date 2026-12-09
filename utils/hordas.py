@@ -93,7 +93,7 @@ def iniciar_horda(inimigos, tempo_de_espera_horda, dt, numero_da_horda):
         if tempo_de_espera_horda > 0:
             tempo_de_espera_horda -= dt
         else:
-            dificuldade = escolher_dificuldade(numero_da_horda)
+            dificuldade = escolher_dificuldade(numero_da_horda) # Variavel que indica a dificuldade da horda
             numero_da_horda += 1
             criador_de_horda(dificuldade, inimigos)
             tempo_de_espera_horda = 1.0
