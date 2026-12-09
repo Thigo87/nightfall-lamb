@@ -58,19 +58,18 @@ class TelaInstrucoes:
         self.fonte_titulo = pygame.font.SysFont("arial", 46, bold=True)
         self.fonte_texto = pygame.font.SysFont("arial", 23)
         self.fonte_aviso = pygame.font.SysFont("arial", 20, italic=True)
-        self.tamanho_icone = (44, 44)
 
         # Pares de (caminho_do_sprite, texto_da_instrucao) que vai aparecer na tela
         sprites_instrucoes = [
-            ("./assets/sprites/instrucao_wasd.png", "Use as teclas WASD para se movimentar"),
-            ("./assets/sprites/instrucao_r.png", "Aperte a tecla R para recarregar"),
-            ("./assets/sprites/instrucao_shift.png", "Segure a tecla SHIFT para correr"),
-            ("./assets/sprites/instrucao_mouse.png", "Controle a mira com o mouse e dispare no botão esquerdo"),
+            ("./assets/sprites/instrucao_wasd.png", "Use as teclas WASD para se movimentar", (75, 55)),
+            ("./assets/sprites/instrucao_r.png", "Aperte a tecla R para recarregar", (44, 44)),
+            ("./assets/sprites/instrucao_shift.png", "Segure a tecla SHIFT para correr", (75, 44)),
+            ("./assets/sprites/instrucao_mouse.png", "Controle a mira com o mouse e dispare no botão esquerdo", (75, 75)),
         ]
 
         # Carrega cada sprite e guarda junto com o texto correspondente
         self.itens_instrucoes = []
-        for caminho, texto in sprites_instrucoes:
+        for caminho, texto, self.tamanho_icone in sprites_instrucoes:
                 img = pygame.image.load(caminho).convert_alpha()
                 icone = pygame.transform.scale(img, self.tamanho_icone)
                 self.itens_instrucoes.append((icone, texto))
@@ -93,7 +92,7 @@ class TelaInstrucoes:
 
         y_atual = painel.top + 55
         x_icone = painel.left + 45
-        x_texto = x_icone + self.tamanho_icone[0] + 25
+        x_texto = x_icone + self.tamanho_icone[0] + 40
 
         for icone, linha in self.itens_instrucoes:
             # Desenha o sprite centralizado verticalmente na linha
