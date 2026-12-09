@@ -30,3 +30,6 @@ COR_INIMIGO = VERMELHO
 # Configurações dos coletáveis
 TAMANHO_COLETAVEL = (20, 20)
 CURA_COLETAVEL_VIDA = 15
+SPRITE_COLETAVEL_VIDA = "./assets/sprites/coletavel_vida.png"
+SPRITE_COLETAVEL_FOLEGO = "./assets/sprites/coletavel_folego.png"
+SPRITE_COLETAVEL_MUNICAO = "./assets/sprites/coletavel_municao.png"

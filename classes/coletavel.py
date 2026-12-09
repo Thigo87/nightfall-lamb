@@ -5,8 +5,9 @@ class ColetavelVida(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         self.tipo = "vida"
-        self.image = pygame.Surface(TAMANHO_COLETAVEL)
-        self.image.fill(VERDE)
+        img = pygame.image.load(SPRITE_COLETAVEL_VIDA).convert()
+        img.set_colorkey((255, 255, 255))
+        self.image = pygame.transform.scale(img, TAMANHO_COLETAVEL)
         self.rect = self.image.get_frect(center=(x, y))
 
     def aplicar_efeito(self, ovelha):
@@ -17,8 +18,9 @@ class ColetavelFolego(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         self.tipo = "folego"
-        self.image = pygame.Surface(TAMANHO_COLETAVEL)
-        self.image.fill(AZUL)
+        img = pygame.image.load(SPRITE_COLETAVEL_FOLEGO).convert()
+        img.set_colorkey((255, 255, 255))
+        self.image = pygame.transform.scale(img, TAMANHO_COLETAVEL)
         self.rect = self.image.get_frect(center=(x, y))
 
     def aplicar_efeito(self, ovelha):
@@ -30,8 +32,9 @@ class ColetavelMunicao(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         self.tipo = "municao"
-        self.image = pygame.Surface(TAMANHO_COLETAVEL)
-        self.image.fill(AMARELO)
+        img = pygame.image.load(SPRITE_COLETAVEL_MUNICAO).convert()
+        img.set_colorkey((255, 255, 255))
+        self.image = pygame.transform.scale(img, TAMANHO_COLETAVEL)
         self.rect = self.image.get_frect(center=(x, y))
 
     def aplicar_efeito(self, ovelha):
