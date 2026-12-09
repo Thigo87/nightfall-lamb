@@ -24,10 +24,11 @@ tela_fim = TelaFim()
 
 # Dicionário de estatísticas (preencher depois)
 estatisticas = {
+    "Tempo sobrevivido": "0 s",
+    "Hordas eliminadas": 0,
     "Inimigos abatidos": 0,
-    "Tempo sobrevivido": "0s",
-    "Pontuação final": 0,
     "Coletáveis pegos": 0,
+    "Pontuação final": 0,
 }
 
 
@@ -57,6 +58,7 @@ def iniciar_nova_partida():
     estatisticas["Inimigos abatidos"] = 0
     estatisticas["Tempo sobrevivido"] = "0s"
     estatisticas["Pontuação final"] = 0
+    estatisticas["Hordas eliminadas"] = 0
     estatisticas["Coletáveis pegos"] = 0
 
     return (
@@ -121,6 +123,9 @@ while rodando:
                         tempo_invencivel,
                         tempo_de_espera_horda,
                     ) = iniciar_nova_partida()
+                    numero_da_horda = 1
+                    abates = 0
+                    coletaveis_coletados = 0
                     estado = "JOGANDO"
                     pode_atirar = False
                     inicio = time.perf_counter() # Inicio da contagem
@@ -193,8 +198,9 @@ while rodando:
     elif estado == "GAME_OVER":
 
         estatisticas["Inimigos abatidos"] = abates
-        estatisticas["Tempo sobrevivido"] = str(round(fim - inicio, 2)) + "s"
+        estatisticas["Tempo sobrevivido"] = str(round(fim - inicio, 2)) + " s"
         estatisticas["Pontuação final"] = abates * coletaveis_coletados * int(fim - inicio)
+        estatisticas["Hordas eliminadas"] = max(0, numero_da_horda - 2)
         estatisticas["Coletáveis pegos"] = coletaveis_coletados
 
         tela_fim.desenhar(tela, mapa_fundo, estatisticas)
