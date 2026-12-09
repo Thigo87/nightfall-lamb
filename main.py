@@ -2,7 +2,6 @@ import pygame
 from constantes import *
 from classes.personagem import Personagem
 from classes.hud import HUD
-from classes.inimigo import Inimigo
 from classes.telas import TelaInicio, TelaFim
 from utils.hordas import *
 from utils.colisoes import *
