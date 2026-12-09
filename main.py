@@ -68,6 +68,7 @@ def iniciar_nova_partida():
         coletaveis,
         coletados,
         0.0,  # tempo_invencivel
+        1.0, # tempo_de_espera_horda
     )
 
 
@@ -85,6 +86,7 @@ pygame.mouse.set_visible(True)
     coletaveis,
     coletados,
     tempo_invencivel,
+    tempo_de_espera_horda,
 ) = iniciar_nova_partida()
 
 rodando = True
@@ -112,6 +114,7 @@ while rodando:
                         coletaveis,
                         coletados,
                         tempo_invencivel,
+                        tempo_de_espera_horda,
                     ) = iniciar_nova_partida()
                     estado = "JOGANDO"
                     pygame.mouse.set_visible(False)
@@ -146,10 +149,9 @@ while rodando:
             tempo_invencivel -= dt
 
         # Iniciar a Horda
-        dificuldade = escolher_dificuldade(numero_da_horda)
-        if reiniciar_horda(inimigos):
-            numero_da_horda += 1
-            criador_de_horda(dificuldade, inimigos)
+        tempo_de_espera_horda, numero_da_horda = iniciar_horda(
+            inimigos, tempo_de_espera_horda, dt, numero_da_horda
+        )
 
         # Atualiza os objetos
         grupo_jogador.update(dt, tela_rect)
