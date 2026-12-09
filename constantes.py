@@ -45,6 +45,7 @@ VELOCIDADE_INIMIGO = 90
 DANO_INIMIGO = 10
 TAMANHO_INIMIGO = (40, 40)
 COR_INIMIGO = VERMELHO
+SPRITE_INIMIGP="./assets/sprites/inimigo.png"
 
 # Configurações dos coletáveis
 TAMANHO_COLETAVEL = (30, 30)
