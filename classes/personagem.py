@@ -1,36 +1,36 @@
 import pygame
 from classes.sprite_sheet import SpriteSheet
 from classes.projetil import Projetil
+from constantes import *
 
 class Personagem(pygame.sprite.Sprite):
     def __init__(self, velocidade, vida, x, y, arquivo):
         super().__init__()
         # Transferir essas constantes para constantes.py se der tempo
         self.velocidade_base = velocidade
-        self.velocidade_corrida = velocidade * 1.75
+        self.velocidade_corrida = velocidade * AUMENTO_VELOCIDADE
         self.velocidade = self.velocidade_base
         
         self.vida_maxima = vida
         self.vida = vida
-        self.duracao_dano = 0.2
-        self.cronometro_dano = 0.0
+        self.duracao_dano = DURACAO_DANO
+        self.cronometro_dano = CRONOMETRO_ZERADO
         
-        self.folego_maximo = 100.0
+        self.folego_maximo = FOLEGO_MAXIMO
         self.folego = self.folego_maximo
-        self.gasto_folego = 35.0
-        self.recarga_folego = 5.0
-        self.correndo = False
-        self.exausto = False
+        self.gasto_folego = GASTO_FOLEGO
+        self.recarga_folego = RECARGA_FOLEGO
+        self.correndo = CORRENDO_INICIO
+        self.exausto = EXAUSTO_INICIO
         
-        self.municao_maxima = 10
+        self.municao_maxima = MUNICAO_MAXIMA
         self.municao = self.municao_maxima
-        self.municao_inventario = 30
-        self.recarregando = False
-        self.tempo_recarga_pente = 1.2
-        self.cronometro_recarga = 0.0
-
-        #RESOLVER PROBLEMA DE NAO FICAR PARADO LOGO APOS O PRIMEIRO TIRO
-        sheet = SpriteSheet(arquivo, 88,54, margem_x=4, margem_y=8)
+        self.municao_inventario = MUNICAO_INVENTARIO
+        self.recarregando = ESTA_RECARREGANDO
+        self.tempo_recarga_pente = RECARGA_PENTE
+        self.cronometro_recarga = CRONOMETRO_ZERADO
+        
+        sheet = SpriteSheet(arquivo, 60, 60, margem_x=42, margem_y=26)
         
         self.animacoes = {
             "andando": {
@@ -55,20 +55,20 @@ class Personagem(pygame.sprite.Sprite):
             "cima": [self.animacoes["andando"]["cima"][0]],
         }
         
-        self.estado = "parado"
-        self.olhando = "baixo"
-        self.frame_atual = 0.0
-        self.velocidade_animacao = 10
+        self.estado = ESTADO_INICIAL
+        self.olhando = OLHAR_INICIAL
+        self.frame_atual = FRAME_ZERO
+        self.velocidade_animacao = VELOCIDADE_ANIMACAO
         
         self.image = self.animacoes[self.estado][self.olhando][0]
         self.rect = self.image.get_frect(center=(x, y))
         self.mira = pygame.Vector2(0, 1)
-        self.tempo_recarga = 0.25
-        self.cronometro_tiro = 0.0
+        self.tempo_recarga = TEMPO_RECARGA
+        self.cronometro_tiro = CRONOMETRO_ZERADO
         
-        self.duracao_anim_tiro = 0.25
-        self.cronometro_anim_tiro = 0.0
-        self.morto = False
+        self.duracao_anim_tiro = ANIMACAO_TIRO
+        self.cronometro_anim_tiro = CRONOMETRO_ZERADO
+        self.morto = ESTA_MORTO
         
         sheet_municao = SpriteSheet("./assets/sprites/municao.png", 32, 32)
         self.animacoes_tiro = {
