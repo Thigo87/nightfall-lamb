@@ -21,8 +21,8 @@ def verificar_tiros_inimigos(tiros, inimigos, coletaveis):
                             item = ColetavelMunicao(x, y)
 
                         coletaveis.add(item)
-                        
-                    break
+                        return 1
+                    return 0
 
 
 def verificar_dano_jogador(ovelha, inimigos, tempo_invencivel):
@@ -43,3 +43,5 @@ def verificar_coleta(ovelha, coletaveis, coletados):
             item.aplicar_efeito(ovelha)
             coletados[item.tipo] += 1
             item.kill()
+            return 1
+        return 0

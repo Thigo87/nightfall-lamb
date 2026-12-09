@@ -1,4 +1,5 @@
 import pygame
+import time
 from constantes import *
 from classes.personagem import Personagem
 from classes.hud import HUD
@@ -91,7 +92,11 @@ pygame.mouse.set_visible(True)
 ) = iniciar_nova_partida()
 
 rodando = True
+
+# Dados para estátistica
 numero_da_horda = 1
+abates = 0
+coletaveis_coletados = 0
 
 while rodando:
     dt = relogio.tick(FPS) / 1000.0
@@ -118,6 +123,7 @@ while rodando:
                         tempo_de_espera_horda,
                     ) = iniciar_nova_partida()
                     estado = "JOGANDO"
+                    inicio = time.perf_counter() # Inicio da contagem de tempo de jogo
                     pygame.mouse.set_visible(False)
                 elif acao == "SAIR":
                     rodando = False
@@ -160,9 +166,12 @@ while rodando:
         inimigos.update(dt, ovelha.rect.center)
 
         # Verifica as colisões
-        verificar_tiros_inimigos(tiros, inimigos, coletaveis)
+        abateu = verificar_tiros_inimigos(tiros, inimigos, coletaveis)
+        if abateu == 1: abates += 1
         tempo_invencivel = verificar_dano_jogador(ovelha, inimigos, tempo_invencivel)
-        verificar_coleta(ovelha, coletaveis, coletados)
+        coletou = verificar_coleta(ovelha, coletaveis, coletados)
+        if coletou == 1: coletaveis_coletados += 1
+
 
         # Desenha tudo na tela
         tela.blit(mapa_fundo, (0, 0))
@@ -177,8 +186,15 @@ while rodando:
         if ovelha.morto and ovelha.frame_atual >= len(ovelha.animacoes["morrendo"]) - 1:
             estado = "GAME_OVER"
             pygame.mouse.set_visible(True)
+            fim = time.perf_counter() # Fim da contagem de tempo do jogo
 
     elif estado == "GAME_OVER":
+
+        estatisticas["Inimigos abatidos"] = abates
+        estatisticas["Tempo sobrevivido"] = str(round(fim - inicio, 2)) + "s"
+        estatisticas["Pontuação final"] = abates * coletaveis_coletados * int(fim - inicio)
+        estatisticas["Coletáveis pegos"] = coletaveis_coletados
+
         tela_fim.desenhar(tela, mapa_fundo, estatisticas)
 
     # Atualiza a tela
