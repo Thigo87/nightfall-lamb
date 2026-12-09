@@ -1,78 +1,152 @@
 import pygame
 from constantes import *
 
-
 class Botao:
-    # Cria e desenha o botão, e verifica seus cliques
     def __init__(self, texto, x, y, largura, altura, cor):
-        self.texto = texto        
-        # Cria o retângulo do botão e posiciona o centro dele nas coordenadas (x, y)
+        self.texto = texto
         self.rect = pygame.Rect(0, 0, largura, altura)
         self.rect.center = (x, y)
         self.cor = cor
         self.fonte = pygame.font.SysFont("arial", 28, bold=True)
 
     def desenhar(self, tela):
-        # Desenha o fundo colorido do botão com bordas arredondadas
         pygame.draw.rect(tela, self.cor, self.rect, border_radius=10)
-        # Desenha uma borda branca fina ao redor do botão
         pygame.draw.rect(tela, (255, 255, 255), self.rect, width=2, border_radius=10)
 
-        # Renderiza o texto e centraliza exatamente no meio do botão
         superficie_texto = self.fonte.render(self.texto, True, (255, 255, 255))
         rect_texto = superficie_texto.get_rect(center=self.rect.center)
         tela.blit(superficie_texto, rect_texto)
 
     def foi_clicado(self, pos_mouse):
-        # Retorna True se a posição (x, y) do clique estiver dentro da área do botão
         return self.rect.collidepoint(pos_mouse)
 
+class TelaLore:
+    def __init__(self):
+        self.fonte_titulo = pygame.font.SysFont("arial", 46, bold=True)
+        self.fonte_texto = pygame.font.SysFont("arial", 24)
+        self.fonte_aviso = pygame.font.SysFont("arial", 20, italic=True)
+
+        self.linhas_lore = [
+            "Quando a noite caiu sobre a fazenda, o terror veio da floresta.",
+            "Uma alcateia faminta atacou na escuridão e devorou todo o rebanho.",
+            "Apenas uma pequena ovelha sobreviveu ao massacre.",
+            "Agora, movida pela sede de vingança e armada com sua lã mágica,",
+            "ela não descansará até caçar cada lobo antes do amanhecer.",
+        ]
+
+    def desenhar(self, tela, fundo):
+        tela.blit(fundo, (0, 0))
+
+        overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 195))
+        tela.blit(overlay, (0, 0))
+
+        titulo = self.fonte_titulo.render("A HISTÓRIA", True, AMARELO)
+        tela.blit(titulo, titulo.get_rect(center=(LARGURA // 2, 120)))
+
+        y_atual = 230
+        for linha in self.linhas_lore:
+            texto = self.fonte_texto.render(linha, True, (240, 240, 240))
+            tela.blit(texto, texto.get_rect(center=(LARGURA // 2, y_atual)))
+            y_atual += 45
+
+        aviso = self.fonte_aviso.render("Clique para continuar", True, (180, 180, 180))
+        tela.blit(aviso, aviso.get_rect(center=(LARGURA // 2, ALTURA - 80)))
+
+class TelaInstrucoes:
+    def __init__(self):
+        self.fonte_titulo = pygame.font.SysFont("arial", 46, bold=True)
+        self.fonte_texto = pygame.font.SysFont("arial", 23)
+        self.fonte_aviso = pygame.font.SysFont("arial", 20, italic=True)
+        self.tamanho_icone = (44, 44)
+
+        # Pares de (caminho_do_sprite, texto_da_instrucao) que vai aparecer na tela
+        sprites_instrucoes = [
+            ("./assets/sprites/instrucao_wasd.png", "Use as teclas WASD para se movimentar"),
+            ("./assets/sprites/instrucao_r.png", "Aperte a tecla R para recarregar"),
+            ("./assets/sprites/instrucao_shift.png", "Segure a tecla SHIFT para correr"),
+            ("./assets/sprites/instrucao_mouse.png", "Controle a mira com o mouse e dispare no botão esquerdo"),
+        ]
+
+        # Carrega cada sprite e guarda junto com o texto correspondente
+        self.itens_instrucoes = []
+        for caminho, texto in sprites_instrucoes:
+                img = pygame.image.load(caminho).convert_alpha()
+                icone = pygame.transform.scale(img, self.tamanho_icone)
+                self.itens_instrucoes.append((icone, texto))
+
+    def desenhar(self, tela, fundo):
+        tela.blit(fundo, (0, 0))
+
+        overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 195))
+        tela.blit(overlay, (0, 0))
+
+        titulo = self.fonte_titulo.render("INSTRUÇÕES", True, AZUL)
+        tela.blit(titulo, titulo.get_rect(center=(LARGURA // 2, 105)))
+
+        # Caixa central mais larga para comportar o ícone + texto alinhados
+        painel = pygame.Rect(0, 0, 760, 330)
+        painel.center = (LARGURA // 2, ALTURA // 2 - 5)
+        pygame.draw.rect(tela, (30, 35, 30), painel, border_radius=12)
+        pygame.draw.rect(tela, AZUL, painel, width=2, border_radius=12)
+
+        y_atual = painel.top + 55
+        x_icone = painel.left + 45
+        x_texto = x_icone + self.tamanho_icone[0] + 25
+
+        for icone, linha in self.itens_instrucoes:
+            # Desenha o sprite centralizado verticalmente na linha
+            rect_icone = icone.get_rect(midleft=(x_icone, y_atual))
+            tela.blit(icone, rect_icone)
+
+            # Desenha o texto logo à direita do sprite
+            texto = self.fonte_texto.render(linha, True, (240, 240, 240))
+            rect_texto = texto.get_rect(midleft=(x_texto, y_atual))
+            tela.blit(texto, rect_texto)
+
+            y_atual += 72
+
+        aviso = self.fonte_aviso.render("Clique em qualquer lugar para voltar ao menu...", True, (180, 180, 180))
+        tela.blit(aviso, aviso.get_rect(center=(LARGURA // 2, ALTURA - 75)))
 
 class TelaInicio:
-    # Tela inicial do jogo
-
     def __init__(self):
         self.fonte_titulo = pygame.font.SysFont("arial", 64, bold=True)
 
-        # Cria os dois botões centralizados na horizontal
         centro_x = LARGURA // 2
-        self.botao_jogar = Botao("JOGAR", centro_x, ALTURA // 2 + 20, 260, 60, VERDE)
-        self.botao_sair = Botao("SAIR", centro_x, ALTURA // 2 + 105, 260, 60, VERMELHO)
+        self.botao_jogar = Botao("JOGAR", centro_x, ALTURA // 2 - 10, 260, 55, VERDE)
+        self.botao_instrucoes = Botao("INSTRUÇÕES", centro_x, ALTURA // 2 + 65, 260, 55, AZUL)
+        self.botao_sair = Botao("SAIR", centro_x, ALTURA // 2 + 140, 260, 55, VERMELHO)
 
     def desenhar(self, tela, fundo):
-        # Desenha o mapa do jogo ao fundo
         tela.blit(fundo, (0, 0))
 
-        # Cria uma camada preta semitransparente para escurecer o mapa e destacar o menu
         overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 165))
         tela.blit(overlay, (0, 0))
 
-        # Desenha o título do jogo na parte superior
         titulo = self.fonte_titulo.render(TITULO_JANELA.upper(), True, AMARELO)
-        tela.blit(titulo, titulo.get_rect(center=(LARGURA // 2, ALTURA // 2 - 120)))
+        tela.blit(titulo, titulo.get_rect(center=(LARGURA // 2, ALTURA // 2 - 140)))
 
-        # Desenha os botões na tela
         self.botao_jogar.desenhar(tela)
+        self.botao_instrucoes.desenhar(tela)
         self.botao_sair.desenhar(tela)
 
     def tratar_clique(self, pos_mouse):
-        # Verifica qual botão foi clicado e devolve a ação correspondente para o main.py
         if self.botao_jogar.foi_clicado(pos_mouse):
             return "JOGAR"
+        if self.botao_instrucoes.foi_clicado(pos_mouse):
+            return "INSTRUCOES"
         if self.botao_sair.foi_clicado(pos_mouse):
             return "SAIR"
         return None
 
-
 class TelaFim:
-    #Tela de Game Over
-
     def __init__(self):
         self.fonte_titulo = pygame.font.SysFont("arial", 58, bold=True)
         self.fonte_stats = pygame.font.SysFont("arial", 26)
 
-        # Cria o botão na parte inferior da tela para retornar ao menu inicial
         self.botao_voltar = Botao(
             "VOLTAR AO MENU",
             LARGURA // 2,
@@ -83,36 +157,29 @@ class TelaFim:
         )
 
     def desenhar(self, tela, fundo, estatisticas):
-        # Desenha o mapa do jogo ao fundo
         tela.blit(fundo, (0, 0))
 
-        # Cria uma camada escura avermelhada semitransparente
         overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
         overlay.fill((15, 10, 10, 195))
         tela.blit(overlay, (0, 0))
 
-        # Desenha o título "FIM DE JOGO" no topo
         titulo = self.fonte_titulo.render("FIM DE JOGO", True, VERMELHO)
         tela.blit(titulo, titulo.get_rect(center=(LARGURA // 2, 110)))
 
-        # Desenha a caixa central onde ficarão as estatísticas da partida
         painel = pygame.Rect(0, 0, 480, 280)
         painel.center = (LARGURA // 2, ALTURA // 2 - 10)
         pygame.draw.rect(tela, (30, 35, 30), painel, border_radius=12)
         pygame.draw.rect(tela, AMARELO, painel, width=2, border_radius=12)
 
-        # Percorre o dicionário de estatísticas e desenha cada linha uma abaixo da outra
         y_atual = painel.top + 35
         for nome_stat, valor_stat in estatisticas.items():
             texto_linha = self.fonte_stats.render(f"{nome_stat}: {valor_stat}", True, (240, 240, 240))
             tela.blit(texto_linha, texto_linha.get_rect(center=(LARGURA // 2, y_atual)))
-            y_atual += 48  # Espaçamento vertical entre cada linha de estatística
+            y_atual += 48
 
-        # Desenha o botão de voltar ao menu
         self.botao_voltar.desenhar(tela)
 
     def tratar_clique(self, pos_mouse):
-        # Se o jogador clicar em "VOLTAR AO MENU", avisa o main.py para mudar o estado para "MENU"
         if self.botao_voltar.foi_clicado(pos_mouse):
             return "MENU"
         return None

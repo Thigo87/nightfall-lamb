@@ -3,7 +3,7 @@ import time
 from constantes import *
 from classes.personagem import Personagem
 from classes.hud import HUD
-from classes.telas import TelaInicio, TelaFim
+from classes.telas import TelaInicio, TelaFim, TelaLore, TelaInstrucoes
 from utils.hordas import *
 from utils.colisoes import *
 
@@ -19,10 +19,12 @@ tela_rect = tela.get_rect()
 mapa_original = pygame.image.load(SPRITE_MAPA).convert()
 mapa_fundo = pygame.transform.scale(mapa_original, (LARGURA, ALTURA))
 
+tela_lore = TelaLore()
+tela_instrucoes = TelaInstrucoes()
 tela_inicio = TelaInicio()
 tela_fim = TelaFim()
 
-# Dicionário de estatísticas (preencher depois)
+# Dicionário de estatísticas
 estatisticas = {
     "Tempo sobrevivido": "0 s",
     "Hordas eliminadas": 0,
@@ -70,12 +72,12 @@ def iniciar_nova_partida():
         coletaveis,
         coletados,
         0.0,  # tempo_invencivel
-        1.0, # tempo_de_espera_horda
+        1.0,  # tempo_de_espera_horda
     )
 
-# Defino o estado inicial do jogo, para começar no Menu
-estado = "MENU"
-# Essa variavel serve para impedir o bug do click inicial
+# Defino o estado inicial do jogo, para começar na tela da história
+estado = "LORE"
+# Essa variável serve para impedir o bug do click inicial
 pode_atirar = False
 pygame.mouse.set_visible(True)
 
@@ -94,7 +96,6 @@ pygame.mouse.set_visible(True)
 
 rodando = True
 
-# Dados para estátistica
 numero_da_horda = 1
 abates = 0
 coletaveis_coletados = 0
@@ -107,8 +108,13 @@ while rodando:
         if evento.type == pygame.QUIT:
             rodando = False
 
-        # Tela de inicio
-        if estado == "MENU":
+        # Tela da história 
+        if estado == "LORE":
+            if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+                estado = "MENU"
+
+        # Tela de início
+        elif estado == "MENU":
             if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
                 acao = tela_inicio.tratar_clique(evento.pos)
                 if acao == "JOGAR":
@@ -128,16 +134,23 @@ while rodando:
                     coletaveis_coletados = 0
                     estado = "JOGANDO"
                     pode_atirar = False
-                    inicio = time.perf_counter() # Inicio da contagem
+                    inicio = time.perf_counter()  # Início da contagem
                     pygame.mouse.set_visible(False)
+                elif acao == "INSTRUCOES":
+                    estado = "INSTRUCOES"
                 elif acao == "SAIR":
                     rodando = False
 
+        # Tela de instruções
+        elif estado == "INSTRUCOES":
+            if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
+                estado = "MENU"
+
         # Tela do jogo
         elif estado == "JOGANDO":
-             if evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
-                 pode_atirar = True
-             if evento.type == pygame.KEYDOWN:
+            if evento.type == pygame.MOUSEBUTTONUP and evento.button == 1:
+                pode_atirar = True
+            if evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_r:
                     ovelha.recarga()
 
@@ -149,9 +162,14 @@ while rodando:
                     estado = "MENU"
                     pygame.mouse.set_visible(True)
 
-    # atualização da tela no menu
-    if estado == "MENU":
+    if estado == "LORE":
+        tela_lore.desenhar(tela, mapa_fundo)
+
+    elif estado == "MENU":
         tela_inicio.desenhar(tela, mapa_fundo)
+
+    elif estado == "INSTRUCOES":
+        tela_instrucoes.desenhar(tela, mapa_fundo)
 
     elif estado == "JOGANDO":
         # Ação de atirar (botão esquerdo do mouse)
@@ -174,11 +192,12 @@ while rodando:
 
         # Verifica as colisões
         abateu = verificar_tiros_inimigos(tiros, inimigos, coletaveis)
-        if abateu == 1: abates += 1
+        if abateu == 1:
+            abates += 1
         tempo_invencivel = verificar_dano_jogador(ovelha, inimigos, tempo_invencivel)
         coletou = verificar_coleta(ovelha, coletaveis, coletados)
-        if coletou == 1: coletaveis_coletados += 1
-
+        if coletou == 1:
+            coletaveis_coletados += 1
 
         # Desenha tudo na tela
         tela.blit(mapa_fundo, (0, 0))
@@ -193,10 +212,9 @@ while rodando:
         if ovelha.morto and ovelha.frame_atual >= len(ovelha.animacoes["morrendo"]) - 1:
             estado = "GAME_OVER"
             pygame.mouse.set_visible(True)
-            fim = time.perf_counter() # Fim da contagem de tempo do jogo
+            fim = time.perf_counter()  # Fim da contagem de tempo do jogo
 
     elif estado == "GAME_OVER":
-
         estatisticas["Inimigos abatidos"] = abates
         estatisticas["Tempo sobrevivido"] = str(round(fim - inicio, 2)) + " s"
         estatisticas["Pontuação final"] = abates * coletaveis_coletados * int(fim - inicio)

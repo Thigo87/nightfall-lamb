@@ -52,3 +52,9 @@ CURA_COLETAVEL_VIDA = 15
 SPRITE_COLETAVEL_VIDA = "./assets/sprites/coletavel_vida.png"
 SPRITE_COLETAVEL_FOLEGO = "./assets/sprites/coletavel_folego.png"
 SPRITE_COLETAVEL_MUNICAO = "./assets/sprites/coletavel_municao.png"
+
+# Sprites das instruções
+SPRITE_INSTRUCAO_WASD = "./assets/sprites/instrucao_wasd.png"
+SPRITE_INSTRUCAO_R = "./assets/sprites/instrucao_r.png"
+SPRITE_INSTRUCAO_SHIFT = "./assets/sprites/instrucao_shift.png"
+SPRITE_INSTRUCAO_MOUSE = "./assets/sprites/instrucao_mouse.png"
