@@ -28,8 +28,9 @@ class Personagem(pygame.sprite.Sprite):
         self.recarregando = False
         self.tempo_recarga_pente = 1.2
         self.cronometro_recarga = 0.0
-        
-        sheet = SpriteSheet(arquivo, 60, 60, margem_x=42, margem_y=26)
+
+        #RESOLVER PROBLEMA DE NAO FICAR PARADO LOGO APOS O PRIMEIRO TIRO
+        sheet = SpriteSheet(arquivo, 88,54, margem_x=4, margem_y=8)
         
         self.animacoes = {
             "andando": {
@@ -42,9 +43,9 @@ class Personagem(pygame.sprite.Sprite):
                 "esquerda": sheet.linha_animacao(linha=4, quantidade=6, escala=1),
                 "direita": sheet.linha_animacao(linha=5, quantidade=6, escala=1),
                 "cima": sheet.linha_animacao(linha=6, quantidade=6, escala=1),
-                "baixo": sheet.linha_animacao(linha=7, quantidade=6, escala=1),
+                "baixo": sheet.linha_animacao(linha=8, quantidade=6, escala=1),
             },
-            "morrendo": sheet.linha_animacao(linha=8, quantidade=5, escala=1),
+            "morrendo": sheet.linha_animacao(linha=7, quantidade=6, escala=1),
         }
         
         self.animacoes["parado"] = {
