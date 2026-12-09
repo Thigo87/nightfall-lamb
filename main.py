@@ -4,6 +4,7 @@ from classes.personagem import Personagem
 from classes.hud import HUD
 from classes.inimigo import Inimigo
 from classes.telas import TelaInicio, TelaFim
+from utils.hordas import *
 from utils.colisoes import *
 
 pygame.init()
@@ -47,20 +48,6 @@ def iniciar_nova_partida():
     inimigos = pygame.sprite.Group()
     coletaveis = pygame.sprite.Group()
 
-    # Teste com 5 inimigos (Apagar este trecho quando o spawn oficial entrar ,e colocar a mecanica no estado 'JOGANDO' no bloco da linha 151)
-    for x, y, drop in [(100, 100, "vida"), (900, 100, "folego"), (900, 600, "municao"), (200, 300, "vida"), (100, 0, "municao")]:
-        inimigo = Inimigo(
-            x,
-            y,
-            VIDA_INIMIGO,
-            VELOCIDADE_INIMIGO,
-            DANO_INIMIGO,
-            TAMANHO_INIMIGO,
-            COR_INIMIGO,
-            drop,
-        )
-        inimigos.add(inimigo)
-
     coletados = {
         "vida": 0,
         "folego": 0,
@@ -102,6 +89,8 @@ pygame.mouse.set_visible(True)
 ) = iniciar_nova_partida()
 
 rodando = True
+numero_da_horda = 1
+
 while rodando:
     dt = relogio.tick(FPS) / 1000.0
 
@@ -156,6 +145,12 @@ while rodando:
         # Atualiza o cronômetro de invencibilidade
         if tempo_invencivel > 0:
             tempo_invencivel -= dt
+
+        # Iniciar a Horda
+        dificuldade = escolher_dificuldade(numero_da_horda)
+        if reiniciar_horda(inimigos):
+            numero_da_horda += 1
+            criador_de_horda(dificuldade, inimigos)
 
         # Atualiza os objetos
         grupo_jogador.update(dt, tela_rect)
