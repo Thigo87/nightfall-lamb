@@ -74,7 +74,15 @@ def reiniciar_horda(quantidade_inimigos):
         return True
     else:
         return False
-        
-                
-        
 
+def iniciar_horda(inimigos, tempo_de_espera_horda, dt, numero_da_horda):
+    if reiniciar_horda(inimigos):
+        if tempo_de_espera_horda > 0:
+            tempo_de_espera_horda -= dt
+        else:
+            dificuldade = escolher_dificuldade(numero_da_horda)
+            numero_da_horda += 1
+            criador_de_horda(dificuldade, inimigos)
+            tempo_de_espera_horda = 1.0
+            
+    return tempo_de_espera_horda, numero_da_horda
