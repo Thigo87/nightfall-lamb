@@ -2,6 +2,7 @@ from constantes import *
 from classes.coletavel import ColetavelVida, ColetavelFolego, ColetavelMunicao
 
 def verificar_tiros_inimigos(tiros, inimigos, coletaveis):
+    abates = 0
     for tiro in tiros:
         if tiro.estado == "voando":
             for inimigo in inimigos:
@@ -21,8 +22,8 @@ def verificar_tiros_inimigos(tiros, inimigos, coletaveis):
                             item = ColetavelMunicao(x, y)
 
                         coletaveis.add(item)
-                        return 1
-                    return 0
+                        abates += 1
+                    return abates
 
 
 def verificar_dano_jogador(ovelha, inimigos, tempo_invencivel):
@@ -38,11 +39,11 @@ def verificar_dano_jogador(ovelha, inimigos, tempo_invencivel):
 
 
 def verificar_coleta(ovelha, coletaveis, coletados):
+    coletou = 0
     for item in coletaveis:
         if ovelha.rect.colliderect(item.rect):
             item.aplicar_efeito(ovelha)
             coletados[item.tipo] += 1
             item.kill()
-            return 1
-        else:
-            return 0
+            coletou += 1
+    return coletou
