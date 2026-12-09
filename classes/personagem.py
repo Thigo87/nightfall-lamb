@@ -30,7 +30,7 @@ class Personagem(pygame.sprite.Sprite):
         self.tempo_recarga_pente = RECARGA_PENTE
         self.cronometro_recarga = CRONOMETRO_ZERADO
         
-        sheet = SpriteSheet(arquivo, 88, 54, margem_x=2, margem_y=4)
+        sheet = SpriteSheet(arquivo, 89, 55)
         
         self.animacoes = {
             "andando": {

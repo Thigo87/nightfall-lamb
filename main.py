@@ -168,11 +168,11 @@ while rodando:
 
         # Desenha tudo na tela
         tela.blit(mapa_fundo, (0, 0))
-        grupo_jogador.draw(tela)
         tiros.draw(tela)
         ovelha.desenho_mira(tela)
         inimigos.draw(tela)
         coletaveis.draw(tela)
+        grupo_jogador.draw(tela)
         hud.desenhar(tela)
 
         # Verifica se o jogador foi eliminado e espera a animação de morte terminar
