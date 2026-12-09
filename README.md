@@ -68,6 +68,7 @@ nightfall-lamb/
 │   └── coletavel.py      # Classes dos 3 coletáveis e seus efeitos
 ├── utils/
 │   └── colisoes.py       # Colisões de tiro, dano no jogador e coleta de itens
+|   └── hordas.py         # Configuração das hordas 
 ├── constantes.py         # Configurações fixas do jogo (tela, FPS, cores, atributos)
 └── main.py               # Ponto de entrada e loop principal do jogo
 ```
