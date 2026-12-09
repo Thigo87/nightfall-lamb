@@ -5,7 +5,7 @@ class ColetavelVida(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         self.tipo = "vida"
-        img = pygame.image.load(SPRITE_COLETAVEL_VIDA).convert()
+        img = pygame.image.load(SPRITE_COLETAVEL_VIDA).convert_alpha()
         self.image = pygame.transform.scale(img, TAMANHO_COLETAVEL)
         self.rect = self.image.get_frect(center=(x, y))
 
@@ -17,7 +17,7 @@ class ColetavelFolego(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         self.tipo = "folego"
-        img = pygame.image.load(SPRITE_COLETAVEL_FOLEGO).convert()
+        img = pygame.image.load(SPRITE_COLETAVEL_FOLEGO).convert_alpha()
         self.image = pygame.transform.scale(img, TAMANHO_COLETAVEL)
         self.rect = self.image.get_frect(center=(x, y))
 
@@ -30,7 +30,7 @@ class ColetavelMunicao(pygame.sprite.Sprite):
     def __init__(self, x, y):
         super().__init__()
         self.tipo = "municao"
-        img = pygame.image.load(SPRITE_COLETAVEL_MUNICAO).convert()
+        img = pygame.image.load(SPRITE_COLETAVEL_MUNICAO).convert_alpha()
         self.image = pygame.transform.scale(img, TAMANHO_COLETAVEL)
         self.rect = self.image.get_frect(center=(x, y))
 

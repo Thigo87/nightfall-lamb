@@ -43,9 +43,9 @@ class Personagem(pygame.sprite.Sprite):
                 "esquerda": sheet.linha_animacao(linha=4, quantidade=6, escala=1),
                 "direita": sheet.linha_animacao(linha=5, quantidade=6, escala=1),
                 "cima": sheet.linha_animacao(linha=6, quantidade=6, escala=1),
-                "baixo": sheet.linha_animacao(linha=7, quantidade=6, escala=1),
+                "baixo": sheet.linha_animacao(linha=8, quantidade=6, escala=1),
             },
-            "morrendo": sheet.linha_animacao(linha=8, quantidade=5, escala=1),
+            "morrendo": sheet.linha_animacao(linha=7, quantidade=6, escala=1),
         }
         
         self.animacoes["parado"] = {
