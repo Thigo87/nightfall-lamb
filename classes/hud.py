@@ -1,4 +1,5 @@
 import pygame
+from constantes import SPRITE_COLETAVEL_FOLEGO, SPRITE_COLETAVEL_MUNICAO, SPRITE_COLETAVEL_VIDA
 
 class HUD:
     def __init__(self, jogador):
@@ -8,7 +9,13 @@ class HUD:
         self.largura_barra = 240
         
         self.icone_la = self.jogador.animacoes_tiro["voando"][0]
-    
+
+        itens = {"vida" : SPRITE_COLETAVEL_VIDA, "folego" : SPRITE_COLETAVEL_FOLEGO, "municao" : SPRITE_COLETAVEL_MUNICAO}
+        self.icone_itens = {
+            tipo : pygame.transform.scale(pygame.image.load(caminho).convert_alpha(), (28, 28))
+            for tipo, caminho in itens.items()
+        }
+        
     def vida(self, tela, x, y):
         altura = 28
         
@@ -71,17 +78,66 @@ class HUD:
             pygame.draw.rect(tela, cor, (x, y, largura_atual, altura), border_radius=4)
             
         pygame.draw.rect(tela, (255, 255, 255), (x, y, self.largura_barra, altura), 1, border_radius=4)
+    
+    def texto_itens_coletados(self, tela, conteudo, fonte, cor, pos, ancora="topleft"):
+        sombra = fonte.render(conteudo, True, (20, 20, 20))
+        texto = fonte.render(conteudo, True, cor)
         
+        rect = texto.get_rect(**{ancora: pos})
+        tela.blit(sombra, (rect.x + 2, rect.y + 2))
+        tela.blit(texto, rect)
+        return rect
+    
+    def itens_coletados(self, tela, x, y_titulo, y_itens):
+        largura_itens = 0
+        itens_lista = list(self.jogador.itens_coletados.items())
+        for i, (_, quantidade) in enumerate(itens_lista):
+            largura_num = self.fonte_municao.size(str(quantidade))[0]
+            largura_itens += 34 + largura_num
+            if i < len(itens_lista) - 1:
+                largura_itens += 20
+        
+        largura_titulo = self.fonte.size("Itens coletados:")[0]
+        largura_conteudo = max(largura_itens, largura_titulo)
+        altura_conteudo = (y_itens + 28) - y_titulo
+        
+        padding_x = 10
+        padding_y = 8
+        largura_box = largura_conteudo + (padding_x * 2)
+        altura_box = altura_conteudo + (padding_y * 2)
+        
+        fundo = pygame.Surface((largura_box, altura_box), pygame.SRCALPHA)
+        pygame.draw.rect(fundo, (25, 25, 25, 160), (0, 0, largura_box, altura_box), border_radius=8)
+        pygame.draw.rect(fundo, (255, 255, 255, 120), (0, 0, largura_box, altura_box), 1, border_radius=8)
+        tela.blit(fundo, (x - padding_x, y_titulo - padding_y))
+        
+        self.texto_itens_coletados(tela, "Itens coletados:", self.fonte, (255, 255, 255), (x, y_titulo), ancora="topleft")
+        
+        cursor_x = x
+        for tipo, quantidade in self.jogador.itens_coletados.items():
+            icone = self.icone_itens.get(tipo)
+            if icone:
+                tela.blit(icone, (cursor_x, y_itens))
+            
+            rect_qntd = self.texto_itens_coletados(tela, str(quantidade), self.fonte_municao, (255, 255, 255), (cursor_x + 34, y_itens + 14), ancora="midleft")
+            
+            cursor_x += rect_qntd.width + 54
+    
     def desenhar(self, tela):
         largura_tela, altura_tela = tela.get_size()
         margem_x = 30
         margem_y = 45
         
-        x = largura_tela - self.largura_barra - margem_x
+        x_dir = largura_tela - self.largura_barra - margem_x
         y_folego = altura_tela - margem_y - 22
         y_vida = y_folego - 35
         y_municao = y_vida - 36
         
-        self.vida(tela, x, y_vida)
-        self.folego(tela, x, y_folego)
-        self.municao(tela, x, y_municao)
+        self.vida(tela, x_dir, y_vida)
+        self.folego(tela, x_dir, y_folego)
+        self.municao(tela, x_dir, y_municao)
+        
+        y_itens = altura_tela - margem_y - 28
+        y_titulo = y_itens - 24
+        
+        self.itens_coletados(tela, margem_x, y_titulo, y_itens)

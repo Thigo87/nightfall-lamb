@@ -78,6 +78,8 @@ class Personagem(pygame.sprite.Sprite):
                 + sheet_municao.linha_animacao(linha=7, quantidade=6, escala=1)
             ),
         }
+        
+        self.itens_coletados = {"vida" : 0, "folego" : 0, "municao" : 0}
 
     def atualizar_vida(self, pontos):
         vida_anterior = self.vida
@@ -99,6 +101,10 @@ class Personagem(pygame.sprite.Sprite):
         if not self.recarregando and self.municao < self.municao_maxima and self.municao_inventario > 0:
             self.recarregando = True
             self.cronometro_recarga = self.tempo_recarga_pente
+        
+    def coletar_item(self, tipo, qntd=1):
+        if tipo in self.itens_coletados:
+            self.itens_coletados[tipo] += qntd
     
     def movimento(self):
         teclas = pygame.key.get_pressed()
