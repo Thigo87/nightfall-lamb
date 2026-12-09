@@ -22,7 +22,7 @@ mapa_fundo = pygame.transform.scale(mapa_original, (LARGURA, ALTURA))
 tela_inicio = TelaInicio()
 tela_fim = TelaFim()
 
-# Dicionário de estatísticas (espaço reservado para o colega preencher depois)
+# Dicionário de estatísticas (preencher depois)
 estatisticas = {
     "Inimigos abatidos": 0,
     "Tempo sobrevivido": "0s",
@@ -47,7 +47,7 @@ def iniciar_nova_partida():
     inimigos = pygame.sprite.Group()
     coletaveis = pygame.sprite.Group()
 
-    # Teste com 5 inimigos (Apagar este trecho quando o spawn oficial entrar)
+    # Teste com 5 inimigos (Apagar este trecho quando o spawn oficial entrar ,e colocar a mecanica no estado 'JOGANDO' no bloco da linha 151)
     for x, y, drop in [(100, 100, "vida"), (900, 100, "folego"), (900, 600, "municao"), (200, 300, "vida"), (100, 0, "municao")]:
         inimigo = Inimigo(
             x,
