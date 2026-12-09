@@ -29,7 +29,7 @@ class Botao:
 
 
 class TelaInicio:
-    """Tela inicial do jogo com o título e as opções de Jogar ou Sair."""
+    # Tela inicial do jogo
 
     def __init__(self):
         self.fonte_titulo = pygame.font.SysFont("arial", 64, bold=True)
@@ -66,7 +66,7 @@ class TelaInicio:
 
 
 class TelaFim:
-    """Tela de Game Over que exibe as estatísticas da partida e o botão de voltar ao menu."""
+    #Tela de Game Over
 
     def __init__(self):
         self.fonte_titulo = pygame.font.SysFont("arial", 58, bold=True)
