@@ -18,7 +18,7 @@ SPRITE_OVELHA = "./assets/sprites/lamb.png"
 TEMPO_INVENCIVEL = 0.8
 
 # Configurações do Mapa
-SPRITE_MAPA = "./assets/sprites/mapa_jogo.png"
+SPRITE_MAPA = "./assets/imagens/mapa_jogo.png"
 
 # Configurações do inimigo
 VIDA_INIMIGO = 30
