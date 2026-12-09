@@ -44,4 +44,5 @@ def verificar_coleta(ovelha, coletaveis, coletados):
             coletados[item.tipo] += 1
             item.kill()
             return 1
-        return 0
+        else:
+            return 0
