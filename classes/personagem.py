@@ -49,10 +49,10 @@ class Personagem(pygame.sprite.Sprite):
         }
 
         self.animacoes["parado"] = {
-            "baixo": [self.animacoes["andando"]["baixo"][0]],
-            "esquerda": [self.animacoes["andando"]["esquerda"][0]],
-            "direita": [self.animacoes["andando"]["direita"][0]],
-            "cima": [self.animacoes["andando"]["cima"][0]]
+            "baixo": self.animacoes["andando"]["baixo"],
+            "esquerda": self.animacoes["andando"]["esquerda"],
+            "direita": self.animacoes["andando"]["direita"],
+            "cima": self.animacoes["andando"]["cima"],
         }
         
         self.estado = ESTADO_INICIAL
@@ -144,6 +144,9 @@ class Personagem(pygame.sprite.Sprite):
             self.municao -= 1
             self.cronometro_tiro = self.tempo_recarga
             self.cronometro_anim_tiro = self.duracao_anim_tiro
+            
+            if self.municao <= 0:
+                self.recarga()
     
     def atualizar_mira(self):
         posicao_mouse = pygame.Vector2(pygame.mouse.get_pos())
@@ -195,11 +198,9 @@ class Personagem(pygame.sprite.Sprite):
             vel_anim = self.velocidade_animacao
         else:
             estado_atual = "parado"
-            vel_anim = self.velocidade_animacao
+            vel_anim = 6
 
         if estado_atual != self.estado:
-            if estado_atual == "parado" or self.estado == "parado":
-                self.frame_atual = 0.0
             self.estado = estado_atual
             
         direcao_atual = self.animacoes[self.estado][self.olhando]
@@ -226,6 +227,9 @@ class Personagem(pygame.sprite.Sprite):
         
         if self.cronometro_anim_tiro > 0:
             self.cronometro_anim_tiro -= dt
+        
+        if self.municao <= 0 and not self.recarregando and self.municao_inventario > 0:
+            self.recarga()
         
         if self.recarregando:
             self.cronometro_recarga -= dt
