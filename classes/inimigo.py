@@ -1,4 +1,6 @@
 import pygame
+from classes.sprite_sheet import SpriteSheet
+from constantes import *
 
 class Inimigo(pygame.sprite.Sprite):
     def __init__(self, x, y, vida, velocidade, dano, tamanho, cor, item_drop):
@@ -11,19 +13,27 @@ class Inimigo(pygame.sprite.Sprite):
         self.image = pygame.Surface(tamanho)
         self.image.fill(cor)
         self.rect = self.image.get_frect(center=(x, y))
-
-        sheet = SpriteSheet("./assets/sprites/inimigo.png", 89, 55)
+        
+        if item_drop == "vida":
+            sheet = SpriteSheet(SPRITE_INIMIGO_VERDE, 215, 216)
+        elif item_drop == "folego":
+            sheet = SpriteSheet(SPRITE_INIMIGO_AZUL, 215, 216)
+        elif item_drop == "municao":
+            sheet = SpriteSheet(SPRITE_INIMIGO_AMARELO, 215, 216)
+        
         self.animacoes={
             "andando": {
-                        "baixo": sheet.linha_animacao(linha=0, quantidade=6, escala=1),
-                        "esquerda": sheet.linha_animacao(linha=1, quantidade=6, escala=1),
-                        "direita": sheet.linha_animacao(linha=2, quantidade=6, escala=1),
-                        "cima": sheet.linha_animacao(linha=3, quantidade=6, escala=1)
+                        "baixo": sheet.linha_animacao(linha=0, quantidade=4, escala=0.30),
+                        "esquerda": sheet.linha_animacao(linha=1, quantidade=4, escala=0.30),
+                        "direita": sheet.linha_animacao(linha=2, quantidade=4, escala=0.30),
+                        "cima": sheet.linha_animacao(linha=3, quantidade=4, escala=0.30)
                         },   
                     }
+        self.estado = "andando"
+        self.direcao = OLHAR_INICIAL
         self.frame_atual=FRAME_ZERO
         self.velocidade_animacao=VELOCIDADE_ANIMACAO
-        frames_iniciais = self.animacoes[self.estado][self.direcao_anim]
+        frames_iniciais = self.animacoes[self.estado][self.direcao]
         if frames_iniciais:
             self.image = frames_iniciais[0]
         else:
@@ -57,6 +67,6 @@ class Inimigo(pygame.sprite.Sprite):
                 self.direcao = "baixo" if direcao_norm.y > 0 else "cima"
 
         frames = self.animacoes[self.estado][self.direcao]
-        self.frame_index = (self.frame_index + self.velocidade_anim * dt) % len(frames)
-        self.image = frames[int(self.frame_index)]
+        self.frame_atual = (self.frame_atual + self.velocidade_animacao * dt) % len(frames)
+        self.image = frames[int(self.frame_atual)]
         self.rect = self.image.get_frect(center=self.rect.center)
