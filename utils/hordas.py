@@ -30,41 +30,54 @@ def escolher_dificuldade(numero_da_horda):
 
 def criador_de_horda(dificuldade, inimigos):
     if dificuldade == "facil":
-        for x, y, drop in [(100, 100, "municao"), (900, 100, "folego"), (900, 600, "municao"), (200, 300, "vida"), (100, 0, "municao")]:
+        for x, y, cor, drop in [
+            (0, 350, AMARELO, "municao"), 
+            (500, 750, AZUL, "folego"), 
+            (1000, 350, AMARELO, "municao"), 
+            (500, 0, VERDE, "vida"), 
+            (10, 330, AMARELO, "municao")
+            ]:
             inimigo = Inimigo(
                 x,
                 y,
                 VIDA_INIMIGO,
                 VELOCIDADE_INIMIGO,
                 DANO_INIMIGO,
-                TAMANHO_INIMIGO,
-                COR_INIMIGO,
+                (40, 40),
+                cor,
                 drop
             )
             inimigos.add(inimigo)
-    elif dificuldade == "facil":
-        for x, y, drop in [(100, 100, "municao"), (900, 100, "folego"), (900, 600, "municao"), (100, 600, "vida")]:
+    elif dificuldade == "moderado":
+        for x, y, cor, drop in [
+            (0, 350, AMARELO, "municao"), 
+            (500, 700, AZUL, "folego"), 
+            (1000, 350, AMARELO, "municao"), 
+            (500, 0, VERDE, "vida")]:
             inimigo = Inimigo(
                 x,
                 y,
                 VIDA_INIMIGO + 15,
                 VELOCIDADE_INIMIGO + 25,
                 DANO_INIMIGO,
-                TAMANHO_INIMIGO,
-                COR_INIMIGO,
+                (55, 55),
+                cor,
                 drop
             )
             inimigos.add(inimigo)
     elif dificuldade == "dificil":
-        for x, y, drop in [(100, 100, "municao"), (900, 100, "folego"), (500, 350, "municao")]:
+        for x, y, cor, drop in [
+            (0, 350, AMARELO, "municao"), 
+            (500, 700, AZUL, "folego"), 
+            (1000, 350, AMARELO, "municao")]:
             inimigo = Inimigo(
                 x,
                 y,
                 VIDA_INIMIGO + 30,
                 VELOCIDADE_INIMIGO + 50,
                 DANO_INIMIGO + 10,
-                TAMANHO_INIMIGO,
-                COR_INIMIGO,
+                (70, 70),
+                cor,
                 drop
             )
             inimigos.add(inimigo)
