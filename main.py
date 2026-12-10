@@ -10,7 +10,6 @@ from musica import TrilhaDinamica
 
 pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
-pygame.mixer.set_num_channels(16)
 trilha = TrilhaDinamica()
 
 tela = pygame.display.set_mode((LARGURA, ALTURA))
@@ -22,6 +21,12 @@ tela_rect = tela.get_rect()
 # Carrega e ajusta o tamanho do mapa ao tamanho da tela
 mapa_original = pygame.image.load(SPRITE_MAPA).convert()
 mapa_fundo = pygame.transform.scale(mapa_original, (LARGURA, ALTURA))
+
+# Deixando um pouco mais escuro o mapa e os personagens
+mapa_noite = mapa_fundo.copy()
+mapa_noite.fill((115, 125, 155), special_flags=pygame.BLEND_RGB_MULT)
+filtro_noite = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+filtro_noite.fill((5, 10, 28, 75))
 
 tela_lore = TelaLore()
 tela_instrucoes = TelaInstrucoes()
@@ -208,12 +213,13 @@ while rodando:
         trilha.atualizar(ovelha.vida, dt)
 
         # Desenha tudo na tela
-        tela.blit(mapa_fundo, (0, 0))
+        tela.blit(mapa_noite, (0, 0))
         tiros.draw(tela)
         ovelha.desenho_mira(tela)
         inimigos.draw(tela)
         coletaveis.draw(tela)
         grupo_jogador.draw(tela)
+        tela.blit(filtro_noite, (0, 0))
         hud.desenhar(tela)
 
         # Verifica se o jogador foi eliminado e espera a animação de morte terminar
