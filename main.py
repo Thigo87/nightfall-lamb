@@ -6,8 +6,12 @@ from classes.hud import HUD
 from classes.telas import TelaInicio, TelaFim, TelaLore, TelaInstrucoes
 from utils.hordas import *
 from utils.colisoes import *
+from musica import TrilhaDinamica
 
+pygame.mixer.pre_init(44100, -16, 2, 512)
 pygame.init()
+pygame.mixer.set_num_channels(16)
+trilha = TrilhaDinamica()
 
 tela = pygame.display.set_mode((LARGURA, ALTURA))
 pygame.display.set_caption(TITULO_JANELA)
@@ -75,6 +79,7 @@ def iniciar_nova_partida():
         1.0,  # tempo_de_espera_horda
     )
 
+
 # Defino o estado inicial do jogo, para começar na tela da história
 estado = "LORE"
 # Essa variável serve para impedir o bug do click inicial
@@ -108,7 +113,7 @@ while rodando:
         if evento.type == pygame.QUIT:
             rodando = False
 
-        # Tela da história 
+        # Tela da história
         if estado == "LORE":
             if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
                 estado = "MENU"
@@ -133,6 +138,7 @@ while rodando:
                     abates = 0
                     coletaveis_coletados = 0
                     estado = "JOGANDO"
+                    trilha.iniciar(ovelha.vida)
                     pode_atirar = False
                     inicio = time.perf_counter()  # Início da contagem
                     pygame.mouse.set_visible(False)
@@ -199,6 +205,8 @@ while rodando:
         if coletou == 1:
             coletaveis_coletados += 1
 
+        trilha.atualizar(ovelha.vida, dt)
+
         # Desenha tudo na tela
         tela.blit(mapa_fundo, (0, 0))
         tiros.draw(tela)
@@ -211,6 +219,7 @@ while rodando:
         # Verifica se o jogador foi eliminado e espera a animação de morte terminar
         if ovelha.morto and ovelha.frame_atual >= len(ovelha.animacoes["morrendo"]) - 1:
             estado = "GAME_OVER"
+            trilha.parar()
             pygame.mouse.set_visible(True)
             fim = time.perf_counter()  # Fim da contagem de tempo do jogo
 
@@ -226,4 +235,5 @@ while rodando:
     # Atualiza a tela
     pygame.display.flip()
 
+trilha.parar()
 pygame.quit()
