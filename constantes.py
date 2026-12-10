@@ -48,6 +48,9 @@ COR_INIMIGO = VERMELHO
 SPRITE_INIMIGO_AMARELO ="./assets/sprites/lobo_amarelo.png"
 SPRITE_INIMIGO_AZUL ="./assets/sprites/lobo_azul.png"
 SPRITE_INIMIGO_VERDE ="./assets/sprites/lobo_verde.png"
+ESCALA_FACIL = 0.30
+ESCALA_MEDIO = 0.45
+ESCALA_DIFICIL = 0.60
 
 # Configurações dos coletáveis
 TAMANHO_COLETAVEL = (30, 30)

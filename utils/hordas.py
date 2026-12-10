@@ -45,7 +45,8 @@ def criador_de_horda(dificuldade, inimigos):
                 DANO_INIMIGO,
                 (40, 40),
                 cor,
-                drop
+                drop,
+                ESCALA_FACIL
             )
             inimigos.add(inimigo)
     elif dificuldade == "moderado":
@@ -62,7 +63,8 @@ def criador_de_horda(dificuldade, inimigos):
                 DANO_INIMIGO,
                 (55, 55),
                 cor,
-                drop
+                drop,
+                ESCALA_MEDIO
             )
             inimigos.add(inimigo)
     elif dificuldade == "dificil":
@@ -78,7 +80,8 @@ def criador_de_horda(dificuldade, inimigos):
                 DANO_INIMIGO + 10,
                 (70, 70),
                 cor,
-                drop
+                drop,
+                ESCALA_DIFICIL
             )
             inimigos.add(inimigo)
     

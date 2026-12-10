@@ -3,7 +3,7 @@ from classes.sprite_sheet import SpriteSheet
 from constantes import *
 
 class Inimigo(pygame.sprite.Sprite):
-    def __init__(self, x, y, vida, velocidade, dano, tamanho, cor, item_drop):
+    def __init__(self, x, y, vida, velocidade, dano, tamanho, cor, item_drop, escala):
         super().__init__()
         self.vida = vida
         self.velocidade = velocidade
@@ -23,10 +23,10 @@ class Inimigo(pygame.sprite.Sprite):
         
         self.animacoes={
             "andando": {
-                        "baixo": sheet.linha_animacao(linha=0, quantidade=4, escala=0.30),
-                        "esquerda": sheet.linha_animacao(linha=1, quantidade=4, escala=0.30),
-                        "direita": sheet.linha_animacao(linha=2, quantidade=4, escala=0.30),
-                        "cima": sheet.linha_animacao(linha=3, quantidade=4, escala=0.30)
+                        "baixo": sheet.linha_animacao(linha=0, quantidade=4, escala=escala),
+                        "esquerda": sheet.linha_animacao(linha=1, quantidade=4, escala=escala),
+                        "direita": sheet.linha_animacao(linha=2, quantidade=4, escala=escala),
+                        "cima": sheet.linha_animacao(linha=3, quantidade=4, escala=escala)
                         },   
                     }
         self.estado = "andando"
