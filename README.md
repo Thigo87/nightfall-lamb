@@ -24,7 +24,7 @@ O jogo conta com menu inicial, trilha sonora dinâmica, HUD de status (vida, fô
 
 - **Luiz Gabriel de Souza Barbosa Nascimento (lgbsn)** -
 
-  Criação e implementação dos efeitos sonoros e trilha sonora dinâmica em camadas no jogo;
+  Criação e implementação da trilha sonora dinâmica em camadas no jogo;
 
 - **Luiz Henrique Ramos Costa (lhrc)** -
 
@@ -103,6 +103,7 @@ nightfall-lamb/
 ├── utils/
 │   ├── colisoes.py                     # Colisões de tiro, dano no jogador e coleta de itens
 │   └── hordas.py                       # Sorteio de dificuldade e criação progressiva das hordas
+├── screenshots/                        # Capturas de tela do jogo
 ├── constantes.py                       # Configurações fixas (janela, FPS, cores, atributos e diretórios)
 ├── main.py                             # Ponto de entrada, máquina de estados e loop principal do jogo
 ├── .gitignore                          # Ignora arquivos temporários do Python e do editor
@@ -113,7 +114,7 @@ nightfall-lamb/
 
 ## Ferramentas e Bibliotecas Utilizadas
 - **Python:** linguagem obrigatória da disciplina;
-- **Pygame-ce:** evolução do Pygame, escolhida pela facilidade em criar jogos 2D e principalmente ao suporte de **frect** (que permite movimentação suave com coordenadas do tipo **float**);
+- **Pygame-ce:** evolução do Pygame, escolhida pela facilidade em criar jogos 2D e principalmente ao suporte de **FRect** (que permite movimentação suave com coordenadas do tipo **float**);
 - **time:** utilizada para registrar o tempo decorrido da partida;
 - **random:** utilizada para gerar a aleatoriedade da geração das hordas;
 - **Git e GitHub:** controle de versionamento e trabalho colaborativo do grupo com o uso de branches (main e secondary);
@@ -151,4 +152,15 @@ nightfall-lamb/
 ---
 
 ## Capturas de Tela
-.
+
+### Tela inicial
+![Tela inicial](./screenshots/1_tela_inicial.png)
+
+### Inimigos chegando
+![Inimigos chegando](./screenshots/2_inimigos_chegando.png)
+
+### Coletáveis na tela
+![Todos os tipos de coletáveis na tela](./screenshots/3_drops_na_tela.png)
+
+### Tela de fim de partida
+![Tela de fim de partida](./screenshots/4_tela_de_fim.png)
